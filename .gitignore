@@ -8,6 +8,7 @@ venv/
 *.log
 hosts-write.log
 resolv.mjs
+_check.js
 
 # 系统
 Thumbs.db

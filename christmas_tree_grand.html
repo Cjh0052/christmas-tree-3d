@@ -16,7 +16,7 @@
   .title { position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
     color: #c9b47a; font-size: 22px; letter-spacing: 6px; white-space: nowrap; pointer-events: none;
     text-shadow: 0 0 16px rgba(201,180,122,.55); }
-  .hud { position: absolute; left: 20px; top: 20px; color: rgba(201,180,122,.65);
+  .hud { position: absolute; left: 20px; top: 58px; color: rgba(201,180,122,.65);
     font: 12px/1.9 Consolas, monospace; }
   .hud b { color: #e8d9a8; }
   .panel { position: absolute; right: 20px; top: 20px; display: flex; flex-direction: column; gap: 10px; }
@@ -24,32 +24,21 @@
     color: #c9b47a; padding: 9px 16px; border-radius: 18px; cursor: pointer; font-size: 13px; }
   .panel button:hover { background: rgba(201,180,122,.18); }
 
-  /* ---------- 图鉴抽屉 ---------- */
-  #codex { position: absolute; left: 20px; top: 96px; width: 300px; max-height: calc(100% - 120px);
-    overflow-y: auto; background: rgba(10,12,18,.86); border: 1px solid rgba(201,180,122,.22);
-    border-radius: 16px; padding: 16px; display: none; backdrop-filter: blur(8px); z-index: 20; }
-  #codex.open { display: block; }
-  #codex h3 { color: #e8d9a8; font-size: 14px; margin: 10px 0 6px; letter-spacing: 2px; }
-  #codex h3:first-child { margin-top: 0; }
-  #codex ul { list-style: none; }
-  #codex li { font: 11.5px/1.75 "Microsoft YaHei"; color: rgba(232,217,168,.78); }
-  #codex li b { color: #c9b47a; }
-  #codex::-webkit-scrollbar { width: 6px; } #codex::-webkit-scrollbar-thumb { background: rgba(201,180,122,.3); border-radius: 3px; }
-
   /* ---------- 画廊 ---------- */
   #gallery { flex: 1 1 38%; min-height: 0; background: linear-gradient(180deg,#0b0d14,#060709);
     border-top: 1px solid rgba(201,180,122,.2); display: flex; flex-direction: column; }
-  .gal-head { display: flex; align-items: center; gap: 14px; padding: 12px 20px 8px; }
-  .gal-head h2 { font-size: 15px; letter-spacing: 3px; color: #c9b47a; }
-  .tabs { display: flex; gap: 8px; }
-  .tabs button { background: rgba(255,255,255,.05); border: 1px solid rgba(201,180,122,.25);
-    color: rgba(232,217,168,.8); padding: 7px 18px; border-radius: 16px; cursor: pointer; font-size: 13px; }
+  .gal-head { display: flex; align-items: center; gap: 12px; padding: 12px 20px 8px; }
+  .gal-head h2 { font-size: 15px; letter-spacing: 3px; color: #c9b47a; white-space: nowrap; }
+  .tabs { flex: 1; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: 0 0 auto; background: rgba(255,255,255,.05); border: 1px solid rgba(201,180,122,.25);
+    color: rgba(232,217,168,.8); padding: 7px 16px; border-radius: 16px; cursor: pointer; font-size: 13px; }
   .tabs button.active { background: rgba(201,180,122,.22); color: #fff; border-color: #c9b47a; }
-  .auto-btn { margin-left: auto; background: rgba(122,92,255,.12); border: 1px solid rgba(122,92,255,.4);
+  .auto-btn { flex: 0 0 auto; background: rgba(122,92,255,.12); border: 1px solid rgba(122,92,255,.4);
     color: #c9b8ff; padding: 7px 16px; border-radius: 16px; cursor: pointer; font-size: 13px; }
   .auto-btn.on { background: rgba(122,92,255,.28); color: #fff; }
   .gal-grid { flex: 1; overflow-y: auto; padding: 10px 20px 18px; display: grid;
-    grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    grid-template-columns: repeat(5, 1fr); gap: 12px; }
   .gal-card { position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 3/4;
     background: linear-gradient(135deg,#1a1d28,#0e1016); border: 1px solid rgba(201,180,122,.18);
     cursor: pointer; transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s, border-color .3s; }
@@ -102,13 +91,11 @@
 
 <div id="app">
   <div class="title">👑 万 象 粒 子 圣 诞 树 👑</div>
-  <div class="hud">粒子 <b id="cnt">0</b><br>场景元素 <b id="el">50</b> 种 · 挂饰 <b id="orn">25</b> 种<br>阶段 <b id="stage">飘散中</b> · 拖拽旋转 · 滚轮缩放</div>
+  <div class="hud">粒子 <b id="cnt">0</b>　·　阶段 <b id="stage">飘散中</b><br>拖拽旋转 · 滚轮缩放</div>
   <div class="panel">
     <button id="btnRotate">⏸ 暂停旋转</button>
     <button id="btnReborn">✦ 重新聚合</button>
-    <button id="btnCodex">📖 元素图鉴</button>
   </div>
-  <div id="codex"></div>
 </div>
 
 <div id="gallery">
@@ -131,53 +118,6 @@
 </div>
 
 <script>
-/* ===================== 图鉴：50 场景元素 ===================== */
-const ELEMENT_GROUPS = [
-  ["树冠与结构", [
-    "墨绿主冠粒子层：1.2 万深绿粒子构成锥形主体","深墨绿内层阴影层：树冠内部暗部，增强纵深",
-    "翠绿高光轮廓层：外沿亮绿粒子勾勒轮廓","松针鳞片颗粒层：细碎颗粒模拟松针质感",
-    "螺旋缠绕灯带：沿树冠盘旋的暖色光带","分层锥体重叠轮廓：多层锥体叠出蓬松树形",
-    "树冠缝隙星点：枝叶间隙透出的微光","暗色树干：底部深色圆柱承托整棵树"]
-  ],
-  ["灯光与氛围", [
-    "环境月光：幽紫蓝 ambient 铺底","树底余烬暖光：橙红点光从根部升腾",
-    "顶部金冠点光：树顶金色主光源","冷青侧光：左侧青蓝补光",
-    "玫红侧光：右侧玫红补光","地面辉光环：树底一圈落地辉光",
-    "指数雾霭：FogExp2 雾霭包裹远景","背景星尘穹顶：四周漂浮的星尘粒子",
-    "体积光剪影：暗色体积感衬托亮部"]
-  ],
-  ["特效与动态", [
-    "魔焰升腾：橙金火焰粒子沿树冠上升","余烬上浮火星：细小金红火星飘散",
-    "雷弧折线：青蓝折线随机劈落","雷弧残影闪白：电弧瞬间提亮",
-    "外层紫魔莲：九瓣紫色旋转魔莲","内层青碧魔莲：七瓣青绿反向旋转",
-    "飘散幽尘：环绕树体的彩色尘埃","飘落雪花：自上而下的降雪粒子",
-    "雪花横向漂移：雪花随正弦风横向飘","树顶星盘：八面体金色星盘",
-    "星盘放射光线：星盘向外放射的光线","星盘脉冲缩放：星盘随呼吸明暗缩放",
-    "环绕流光光环：树体双层旋转光环","轨道星环：倾斜的行星式光轨",
-    "气泡光点上浮：底部气泡缓缓上升","色散拖尾粒子：粒子带彩色拖尾"]
-  ],
-  ["挂饰与礼物", [
-    "礼物盒×4：紫/绿/棕/黑四色礼盒","缎带十字蝴蝶结：礼盒十字缎带",
-    "地面光斑投影：礼盒在地面的投影","外围金箔纸屑：空中飘落金箔",
-    "地面回光环：底部反射回光环","远景雾中山影：雾中暗色山形",
-    "地面镜面反射圈：树底镜面光圈"]
-  ],
-  ["交互与界面", [
-    "拖拽旋转视角","滚轮缩放远近","鼠标视差偏移",
-    "自动缓慢旋转","暂停/恢复按钮","重新聚合按钮",
-    "实时粒子计数 HUD","聚合进度缓动曲线","响应式自适应窗口",
-    "明星图片展示画廊"]
-  ]
-];
-
-/* ===================== 图鉴：25 种挂饰 ===================== */
-const ORNAMENTS = [
-  "金色圆球挂饰","红色圆球挂饰","紫水晶挂球","青碧琉璃球","玫红珠光球","银白亮片球",
-  "金色流苏金穗","朱红流苏","菱形切割彩钻","八角星挂饰","六角星芒","心形挂坠",
-  "铜质小铃铛","糖果拐杖","礼物小吊牌","雪花挂片","松果挂饰","姜饼小人",
-  "金色铃铛","雪景玻璃球","螺旋彩带","光珠串灯链","丝绒蝴蝶结","迷你蜡烛","金色顶饰"
-];
-
 /* ===================== 明星图片数据 ===================== */
 const GALLERY = [
   { name: "王俊凯", imgs: [
@@ -197,23 +137,26 @@ const GALLERY = [
     "https://aka.doubaocdn.com/l/nVmOKd2acH",
     "https://aka.doubaocdn.com/l/9jRshj4U33",
     "https://aka.doubaocdn.com/l/lOBtsqVoao",
-    "https://aka.doubaocdn.com/l/MMlUb2lPpP" ]}
+    "https://aka.doubaocdn.com/l/MMlUb2lPpP" ]},
+  { name: "陈都灵", imgs: [
+    "https://aka.doubaocdn.com/l/dVQOrwQk4G",
+    "https://aka.doubaocdn.com/l/0GKxqp4bOU",
+    "https://aka.doubaocdn.com/l/xetUkHjOTz",
+    "https://aka.doubaocdn.com/l/WqCQPfcnUp",
+    "https://aka.doubaocdn.com/l/Uv0BIirMfG" ]},
+  { name: "程潇", imgs: [
+    "https://aka.doubaocdn.com/l/9N4tKCVlwY",
+    "https://aka.doubaocdn.com/l/F2EVVpqFy5",
+    "https://aka.doubaocdn.com/l/CG1IVrXZFf",
+    "https://aka.doubaocdn.com/l/Lfev390VgN",
+    "https://aka.doubaocdn.com/l/wViqyskjHP" ]},
+  { name: "田曦薇", imgs: [
+    "https://aka.doubaocdn.com/l/JcyPzru1sE",
+    "https://aka.doubaocdn.com/l/Byx4cxhEXx",
+    "https://aka.doubaocdn.com/l/qTHGTM5WPJ",
+    "https://aka.doubaocdn.com/l/kYRbOhgpjV",
+    "https://aka.doubaocdn.com/l/aWBN502DyB" ]}
 ];
-
-/* ---------- 图鉴渲染 ---------- */
-const codex = document.getElementById('codex');
-let elCount = 0, ornCount = 0;
-let codexHtml = '';
-ELEMENT_GROUPS.forEach(([g, items]) => {
-  codexHtml += `<h3>◆ ${g}（${items.length}）</h3><ul>` +
-    items.map(i => { elCount++; return `<li><b>·</b> ${i}</li>`; }).join('') + '</ul>';
-});
-codexHtml += `<h3>◆ 树上挂饰（${ORNAMENTS.length}）</h3><ul>` +
-  ORNAMENTS.map(o => { ornCount++; return `<li><b>◆</b> ${o}</li>`; }).join('') + '</ul>';
-codex.innerHTML = codexHtml;
-document.getElementById('el').textContent = elCount;
-document.getElementById('orn').textContent = ornCount;
-document.getElementById('btnCodex').onclick = () => codex.classList.toggle('open');
 
 /* ---------- 画廊 ---------- */
 const tabs = document.getElementById('tabs');
@@ -286,9 +229,9 @@ function lbStep(d) {
 function startAuto() {
   stopAuto();
   if (!autoPlay) return;
-  lbTimer = setInterval(() => lbStep(1), SLIDE_MS);
+  lbTimer = setTimeout(() => { lbStep(1); startAuto(); }, SLIDE_MS);
 }
-function stopAuto() { if (lbTimer) { clearInterval(lbTimer); lbTimer = null; } if (lbProg) { cancelAnimationFrame(lbProg); lbProg = null; } }
+function stopAuto() { if (lbTimer) { clearTimeout(lbTimer); lbTimer = null; } if (lbProg) { cancelAnimationFrame(lbProg); lbProg = null; } }
 function restartProg() {
   const bar = document.getElementById('lb-progress');
   if (lbProg) cancelAnimationFrame(lbProg);
