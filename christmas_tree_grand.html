@@ -305,6 +305,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(app.clientWidth, app.clientHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 app.appendChild(renderer.domElement);
+window.__scene = scene; window.__renderer = renderer;
 
 scene.add(new THREE.AmbientLight(0x2a2438, 0.42));
 const lMoon = new THREE.PointLight(0x8a7fb0, 0.55, 30); lMoon.position.set(-6, 6, 4); scene.add(lMoon);
@@ -366,7 +367,7 @@ const STYLES = [
 let curStyle = 0;
 
 /* ---------- 树冠粒子：离散 -> 聚合 ---------- */
-const TREE_N = 14000;
+const TREE_N = 16000;
 const tTarget = new Float32Array(TREE_N * 3);
 const tStart = new Float32Array(TREE_N * 3);
 const tFrom = new Float32Array(TREE_N * 3);   // 造型过渡起点
@@ -376,7 +377,7 @@ function fillTreeColors(th) {
   const fol = th.fol.map(h => new THREE.Color(h));
   const acc = new THREE.Color(th.acc), gold = new THREE.Color(th.gold);
   for (let i = 0; i < TREE_N; i++) {
-    const c = Math.random() < 0.16 ? (Math.random() < 0.6 ? acc : gold)
+    const c = Math.random() < 0.12 ? (Math.random() < 0.6 ? acc : gold)
       : fol[Math.floor(Math.random() * fol.length)];
     tCol[i * 3] = c.r; tCol[i * 3 + 1] = c.g; tCol[i * 3 + 2] = c.b;
   }
@@ -386,7 +387,7 @@ function computeTargets(styleIdx) {
   for (let i = 0; i < TREE_N; i++) {
     const t = Math.pow(Math.random(), 0.72), y = t * st.h;
     const rMax = Math.max(0.25, st.baseR * st.prof(t));
-    const shell = Math.random() < 0.65 ? rand(0.72, 1) : rand(0.2, 0.7);
+    const shell = Math.random() < 0.7 ? rand(0.88, 1) : rand(0.35, 0.8);
     const r = rMax * shell, th = Math.random() * Math.PI * 2;
     tTarget[i * 3] = r * Math.cos(th); tTarget[i * 3 + 1] = y; tTarget[i * 3 + 2] = r * Math.sin(th);
   }
@@ -394,7 +395,7 @@ function computeTargets(styleIdx) {
 for (let i = 0; i < TREE_N; i++) {
   tStart[i * 3] = rand(-12, 12); tStart[i * 3 + 1] = rand(-4, 10); tStart[i * 3 + 2] = rand(-12, 12);
   tVel[i * 3] = rand(-0.35, 0.35); tVel[i * 3 + 1] = rand(-0.25, 0.25); tVel[i * 3 + 2] = rand(-0.35, 0.35);
-  tSize[i] = rand(0.5, 1.1); tPhase[i] = Math.random() * Math.PI * 2;
+  tSize[i] = rand(0.32, 0.62); tPhase[i] = Math.random() * Math.PI * 2;
 }
 computeTargets(0);
 tFrom.set(tStart);
@@ -405,16 +406,16 @@ treeGeo.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
 treeGeo.setAttribute('aSize', new THREE.BufferAttribute(tSize, 1));
 treeGeo.setAttribute('aPhase', new THREE.BufferAttribute(tPhase, 1));
 const treeMat = new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  transparent: true, depthWrite: true, blending: THREE.NormalBlending,
   uniforms: { uTex: { value: texSoft }, uTime: { value: 0 }, uScale: { value: app.clientHeight / 2 } },
   vertexShader: `
     attribute float aSize; attribute float aPhase; attribute vec3 color;
     uniform float uTime; uniform float uScale; varying vec3 vC; varying float vA;
-    void main(){ vC=color; float tw=0.65+0.2*sin(uTime*1.5+aPhase); vA=tw;
+    void main(){ vC=color; float tw=0.9+0.1*sin(uTime*1.2+aPhase); vA=tw;
       vec4 mv=modelViewMatrix*vec4(position,1.0);
-      gl_PointSize=aSize*uScale/-mv.z*tw; gl_Position=projectionMatrix*mv; }`,
+      gl_PointSize=aSize*uScale/-mv.z; gl_Position=projectionMatrix*mv; }`,
   fragmentShader: `uniform sampler2D uTex; varying vec3 vC; varying float vA;
-    void main(){ vec4 t=texture2D(uTex,gl_PointCoord); gl_FragColor=vec4(vC,t.a*vA*0.46); }`
+    void main(){ vec4 t=texture2D(uTex,gl_PointCoord); gl_FragColor=vec4(vC,t.a*vA*0.95); }`
 });
 scene.add(new THREE.Points(treeGeo, treeMat)); total += TREE_N;
 
@@ -423,8 +424,32 @@ const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 1.2, 10),
   new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.8 }));
 trunk.position.y = 0.6; scene.add(trunk);
 
+/* ---------- 螺旋暖光灯带 ---------- */
+const LIGHT_N = 800, lPos = new Float32Array(LIGHT_N * 3), lCol = new Float32Array(LIGHT_N * 3), lPhase = new Float32Array(LIGHT_N);
+function computeLights() {
+  const st = STYLES[curStyle];
+  for (let i = 0; i < LIGHT_N; i++) {
+    const t = i / LIGHT_N, y = t * st.h;
+    const ang = t * Math.PI * 2 * 5 + 0.4;
+    const rMax = Math.max(0.25, st.baseR * st.prof(t));
+    const r = rMax * 0.97;
+    lPos[i * 3] = r * Math.cos(ang); lPos[i * 3 + 1] = y; lPos[i * 3 + 2] = r * Math.sin(ang);
+    const c = new THREE.Color(Math.random() < 0.55 ? 0xffd88a : 0xfff2d8);
+    lCol[i * 3] = c.r; lCol[i * 3 + 1] = c.g; lCol[i * 3 + 2] = c.b;
+    lPhase[i] = Math.random() * Math.PI * 2;
+  }
+  lightGeo.attributes.position.needsUpdate = true;
+}
+const lightGeo = new THREE.BufferGeometry();
+lightGeo.setAttribute('position', new THREE.BufferAttribute(lPos, 3));
+lightGeo.setAttribute('color', new THREE.BufferAttribute(lCol, 3));
+const lightPts = new THREE.Points(lightGeo, new THREE.PointsMaterial({
+  size: 0.13, map: texHot, vertexColors: true, transparent: true, opacity: 1.0, depthWrite: false, blending: THREE.AdditiveBlending }));
+scene.add(lightPts); total += LIGHT_N;
+computeLights();
+
 /* ---------- 2. 挂饰：彩球（6 色）---------- */
-const BALL_N = 360;
+const BALL_N = 120;
 const bPos = new Float32Array(BALL_N * 3), bCol = new Float32Array(BALL_N * 3);
 const ballColors = [0xc9a24b, 0xd83a4a, 0x7a5cff, 0x3fb6a8, 0xd85a8a, 0xd8d3c0];
 function scatterOrnaments() {
@@ -442,11 +467,11 @@ const ballGeo = new THREE.BufferGeometry();
 ballGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
 ballGeo.setAttribute('color', new THREE.BufferAttribute(bCol, 3));
 const ballPts = new THREE.Points(ballGeo, new THREE.PointsMaterial({
-  size: 0.26, map: texHot, vertexColors: true, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
+  size: 0.15, map: texHot, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: true, blending: THREE.NormalBlending }));
 scene.add(ballPts); total += BALL_N;
 
 /* ---------- 流苏（金/红）---------- */
-const TASS_N = 260, taPos = new Float32Array(TASS_N * 3), taCol = new Float32Array(TASS_N * 3);
+const TASS_N = 120, taPos = new Float32Array(TASS_N * 3), taCol = new Float32Array(TASS_N * 3);
 for (let i = 0; i < TASS_N; i++) {
   const bi = Math.floor(Math.random() * BALL_N);
   taPos[i * 3] = bPos[bi * 3] + rand(-0.03, 0.03); taPos[i * 3 + 1] = bPos[bi * 3 + 1] - rand(0.15, 0.5); taPos[i * 3 + 2] = bPos[bi * 3 + 2];
@@ -456,30 +481,61 @@ for (let i = 0; i < TASS_N; i++) {
 const tassGeo = new THREE.BufferGeometry();
 tassGeo.setAttribute('position', new THREE.BufferAttribute(taPos, 3));
 tassGeo.setAttribute('color', new THREE.BufferAttribute(taCol, 3));
-const tassPts = new THREE.Points(tassGeo, new THREE.PointsMaterial({ size: 0.08, map: texHot, vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
+const tassPts = new THREE.Points(tassGeo, new THREE.PointsMaterial({ size: 0.07, map: texHot, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: true, blending: THREE.NormalBlending }));
 scene.add(tassPts); total += TASS_N;
 
-/* ---------- 星芒/彩钻挂饰 ---------- */
-const starGeo = new THREE.OctahedronGeometry(0.13, 0);
+/* ---------- 具象挂饰：彩球 / 星钻 / 蝴蝶结 / 铃铛 / 拐杖 / 松果 ---------- */
 const ornGroup = new THREE.Group(); scene.add(ornGroup);
+const ornBallGeo = new THREE.SphereGeometry(0.16, 14, 12);
+const ornStarGeo = new THREE.OctahedronGeometry(0.14, 0);
+const ornBellGeo = new THREE.SphereGeometry(0.12, 12, 10);
+const ornCaneGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.3, 8);
+const ornPineGeo = new THREE.ConeGeometry(0.11, 0.24, 8);
+function ornPos(t0, t1) {
+  const t = rand(t0, t1), y = t * TREE_H;
+  const rMax = Math.max(0.15, BASE_R * STYLES[curStyle].prof(t));
+  const r = rMax * rand(0.85, 1.0), th = Math.random() * Math.PI * 2;
+  return [r * Math.cos(th), y, r * Math.sin(th)];
+}
 function scatterOrns() {
   ornGroup.clear();
+  const metal = (c, m) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.3, metalness: m == null ? 0.55 : m, emissive: c, emissiveIntensity: 0.22 });
+  // 实体彩球 40
   for (let i = 0; i < 40; i++) {
-    const t = rand(0.15, 0.9), y = t * TREE_H, rMax = BASE_R * STYLES[curStyle].prof(t), r = Math.max(0.1, rMax) * rand(0.85, 1.0), th = Math.random() * Math.PI * 2;
-    const m = new THREE.Mesh(starGeo, new THREE.MeshBasicMaterial({ color: ballColors[i % ballColors.length], wireframe: true }));
-    m.position.set(r * Math.cos(th), y, r * Math.sin(th));
-    m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
-    ornGroup.add(m);
+    const m = new THREE.Mesh(ornBallGeo, metal(ballColors[i % ballColors.length]));
+    m.position.set(...ornPos(0.12, 0.92)); ornGroup.add(m);
   }
-  const bellGeo = new THREE.SphereGeometry(0.11, 10, 8);
-  const coneGeo = new THREE.ConeGeometry(0.1, 0.22, 8);
-  for (let i = 0; i < 24; i++) {
-    const t = rand(0.18, 0.88), y = t * TREE_H, rMax = BASE_R * STYLES[curStyle].prof(t), r = Math.max(0.1, rMax) * rand(0.8, 1.0), th = Math.random() * Math.PI * 2;
-    const g = Math.random() < 0.5 ? bellGeo : coneGeo;
-    const col = Math.random() < 0.5 ? 0xc9a24b : 0xd83a4a;
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: col, roughness: 0.4, metalness: 0.5 }));
-    m.position.set(r * Math.cos(th), y, r * Math.sin(th));
-    ornGroup.add(m);
+  // 星钻 18
+  for (let i = 0; i < 18; i++) {
+    const m = new THREE.Mesh(ornStarGeo, new THREE.MeshStandardMaterial({ color: 0xffe8b0, roughness: 0.2, metalness: 0.7, emissive: 0x6a5520 }));
+    m.position.set(...ornPos(0.15, 0.9)); m.rotation.set(rand(0,3), rand(0,3), rand(0,3)); ornGroup.add(m);
+  }
+  // 蝴蝶结 10（两瓣 + 结）
+  for (let i = 0; i < 10; i++) {
+    const g = new THREE.Group();
+    const bc = i % 2 ? 0xd83a4a : 0xc9a24b;
+    const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.05), metal(bc, 0.3));
+    b1.position.x = -0.09; b1.rotation.z = 0.4;
+    const b2 = b1.clone(); b2.position.x = 0.09; b2.rotation.z = -0.4;
+    const knot = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.07, 0.06), metal(bc, 0.3));
+    g.add(b1, b2, knot); g.position.set(...ornPos(0.2, 0.85)); ornGroup.add(g);
+  }
+  // 铃铛 12
+  for (let i = 0; i < 12; i++) {
+    const g = new THREE.Group();
+    const bell = new THREE.Mesh(ornBellGeo, metal(0xe8c060, 0.7));
+    const clap = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.06, 8), metal(0xe8c060, 0.7));
+    clap.position.y = -0.09; g.add(bell, clap); g.position.set(...ornPos(0.18, 0.88)); ornGroup.add(g);
+  }
+  // 拐杖 10
+  for (let i = 0; i < 10; i++) {
+    const m = new THREE.Mesh(ornCaneGeo, metal(i % 2 ? 0xd83a4a : 0xf0f0f0, 0.2));
+    m.position.set(...ornPos(0.2, 0.85)); m.rotation.z = rand(-0.5, 0.5); ornGroup.add(m);
+  }
+  // 松果 12
+  for (let i = 0; i < 12; i++) {
+    const m = new THREE.Mesh(ornPineGeo, metal(0x8a5a30, 0.1));
+    m.position.set(...ornPos(0.15, 0.9)); m.rotation.x = rand(-0.4, 0.4); ornGroup.add(m);
   }
 }
 scatterOrns();
@@ -553,9 +609,19 @@ const ring2 = ring(4.1, 0x7a5cff, 2.6, -0.18);
 
 /* ---------- 7. 树顶星盘 ---------- */
 const star = new THREE.Group();
-const starCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0),
-  new THREE.MeshBasicMaterial({ color: 0xc9a24b, wireframe: true }));
-star.add(starCore);
+function starShape(R, r) {
+  const s = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const rad = i % 2 === 0 ? R : r, a = i / 10 * Math.PI * 2 - Math.PI / 2;
+    const x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+    i === 0 ? s.moveTo(x, y) : s.lineTo(x, y);
+  }
+  s.closePath(); return s;
+}
+const starCore = new THREE.Mesh(new THREE.ShapeGeometry(starShape(0.36, 0.16)),
+  new THREE.MeshBasicMaterial({ color: 0xfff2c8, side: THREE.DoubleSide }));
+const starCore2 = starCore.clone(); starCore2.rotation.y = Math.PI / 2;
+star.add(starCore, starCore2);
 const RAY_N = 180, rPos = new Float32Array(RAY_N * 3);
 for (let i = 0; i < RAY_N; i++) { const d = new THREE.Vector3().randomDirection(), r = rand(0.35, 1.3);
   rPos[i * 3] = d.x * r; rPos[i * 3 + 1] = d.y * r; rPos[i * 3 + 2] = d.z * r; }
@@ -587,7 +653,7 @@ const SNOW_N = 1500, sPos = new Float32Array(SNOW_N * 3), sSpeed = new Float32Ar
 for (let i = 0; i < SNOW_N; i++) { sPos[i * 3] = rand(-11, 11); sPos[i * 3 + 1] = rand(0, 10); sPos[i * 3 + 2] = rand(-11, 11);
   sSpeed[i] = rand(0.3, 0.9); sDrift[i] = rand(0, Math.PI * 2); }
 const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
-const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ size: 0.09, map: texSoft, color: 0xd8d3c0, transparent: true, opacity: 0.45, depthWrite: false }));
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ size: 0.11, map: texSoft, color: 0xe8e4d8, transparent: true, opacity: 0.6, depthWrite: false }));
 scene.add(snow); total += SNOW_N;
 
 /* ---------- 金箔纸屑 ---------- */
@@ -628,7 +694,7 @@ for (let i = 0; i < GAL_N; i++) {
 const galGeo = new THREE.BufferGeometry();
 galGeo.setAttribute('position', new THREE.BufferAttribute(gPos, 3));
 galGeo.setAttribute('color', new THREE.BufferAttribute(gCol, 3));
-const galaxy = new THREE.Points(galGeo, new THREE.PointsMaterial({ size: 0.1, map: texSoft, vertexColors: true, transparent: true, opacity: 0.65, depthWrite: false, blending: THREE.AdditiveBlending }));
+const galaxy = new THREE.Points(galGeo, new THREE.PointsMaterial({ size: 0.12, map: texSoft, vertexColors: true, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
 scene.add(galaxy); total += GAL_N;
 
 /* ---------- 礼物盒 ---------- */
@@ -681,7 +747,7 @@ const PETS = [
   { name:"虎", body:0xffa82e, belly:0xfff0d0, ear:"round", tail:"long",  snout:"round" },
   { name:"兔", body:0xfff2ee, belly:0xffffff, ear:"long", tail:"bush",  snout:"round" },
   { name:"龙", body:0x4fd8c0, belly:0xe0fff5, ear:"horn", tail:"long",  snout:"horn" },
-  { name:"蛇", body:0x7ed85a, belly:0xe8ffd8, ear:"none", tail:"none",   snout:"none" },
+  { name:"蛇", body:0x9fe87a, belly:0xe8ffd8, ear:"none", tail:"none",   snout:"none" },
   { name:"马", body:0xd88a50, belly:0xffe8d0, ear:"round", tail:"long",  snout:"long" },
   { name:"羊", body:0xf5ecd8, belly:0xffffff, ear:"horn", tail:"bush",  snout:"round" },
   { name:"猴", body:0xd88a58, belly:0xffe0b8, ear:"round", tail:"long",  snout:"round" },
@@ -694,56 +760,60 @@ petGroup.position.set(4.3, 0.35, 1.6);
 scene.add(petGroup);
 const petFadeList = [];
 
-function ellipsoid(arrPos, arrCol, cx, cy, cz, rx, ry, rz, colHex, n) {
-  const c = new THREE.Color(colHex);
-  for (let k = 0; k < n; k++) {
-    const d = new THREE.Vector3().randomDirection();
-    const rr = Math.cbrt(Math.random());
-    arrPos.push(cx + d.x * rx * rr, cy + d.y * ry * rr, cz + d.z * rz * rr);
-    arrCol.push(c.r, c.g, c.b);
-  }
+const petSphere = new THREE.SphereGeometry(1, 22, 16);
+const petCone = new THREE.ConeGeometry(1, 1, 12);
+function petMat(color) {
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.1, emissive: color, emissiveIntensity: 0.22, transparent: true, opacity: 0 });
+}
+function pmk(parent, geo, color, x, y, z, sx, sy, sz) {
+  const m = new THREE.Mesh(geo, petMat(color));
+  m.position.set(x, y, z); m.scale.set(sx, sy, sz); parent.add(m); return m;
+}
+function setPetOpacity(obj, op) {
+  obj.traverse(o => { if (o.material && 'opacity' in o.material) o.material.opacity = op; });
 }
 function buildPet(zi) {
-  const p = PETS[zi], pos = [], col = [];
-  // 大头团子：小身体 + 大脑袋 + 肚皮
-  ellipsoid(pos, col, 0, 0.42, 0, 0.34, 0.34, 0.28, p.body, 700);
-  ellipsoid(pos, col, 0, 1.0, 0.06, 0.4, 0.38, 0.36, p.body, 1000);
-  ellipsoid(pos, col, 0, 0.42, 0.2, 0.22, 0.24, 0.14, p.belly, 400);
-  // 四脚
-  [[-0.2,0.12,0.16],[0.2,0.12,0.16],[-0.2,0.12,-0.16],[0.2,0.12,-0.16]].forEach(pt =>
-    ellipsoid(pos, col, pt[0],pt[1],pt[2], 0.13,0.12,0.13, p.body, 44));
-  // 耳朵（放大放头顶两侧）
-  if (p.ear === "round") { ellipsoid(pos,col,-0.27,1.38,0,0.17,0.19,0.14,p.body,90); ellipsoid(pos,col,0.27,1.38,0,0.17,0.19,0.14,p.body,90); }
-  else if (p.ear === "long") { ellipsoid(pos,col,-0.15,1.58,0,0.1,0.32,0.09,p.body,95); ellipsoid(pos,col,0.15,1.58,0,0.1,0.32,0.09,p.body,95); }
-  else if (p.ear === "flat") { ellipsoid(pos,col,-0.31,1.24,0,0.21,0.12,0.14,p.body,80); ellipsoid(pos,col,0.31,1.24,0,0.21,0.12,0.14,p.body,80); }
-  else if (p.ear === "horn") { ellipsoid(pos,col,-0.23,1.4,0,0.08,0.22,0.08,0xe8d8a8,75); ellipsoid(pos,col,0.23,1.4,0,0.08,0.22,0.08,0xe8d8a8,75); }
-  // 尾巴
-  if (p.tail === "thin") { ellipsoid(pos,col,0,0.45,-0.4,0.06,0.3,0.06,p.body,55); }
-  else if (p.tail === "long") { ellipsoid(pos,col,0,0.72,-0.42,0.06,0.44,0.06,p.body,65); }
-  else if (p.tail === "bush") { ellipsoid(pos,col,0,0.4,-0.38,0.18,0.18,0.18,p.belly,70); }
-  else if (p.tail === "feather") { ellipsoid(pos,col,0,0.82,-0.4,0.11,0.36,0.11,p.body,80); }
-  // 口鼻
-  if (p.snout === "round") { ellipsoid(pos,col,0,0.94,0.34,0.15,0.12,0.13,p.belly,55); }
-  else if (p.snout === "wide") { ellipsoid(pos,col,0,0.92,0.34,0.22,0.13,0.14,p.belly,60); }
-  else if (p.snout === "long") { ellipsoid(pos,col,0,0.92,0.36,0.12,0.17,0.2,p.belly,60); }
-  else if (p.snout === "pig") { ellipsoid(pos,col,0,0.95,0.34,0.16,0.11,0.13,0xd88a92,60); }
-  else if (p.snout === "beak") { ellipsoid(pos,col,0,0.98,0.38,0.1,0.08,0.16,0xe8b85a,50); }
-  // 大眼睛（黑，醒目）
-  ellipsoid(pos,col,-0.15,1.06,0.33,0.075,0.085,0.05,0x14100c,46);
-  ellipsoid(pos,col,0.15,1.06,0.33,0.075,0.085,0.05,0x14100c,46);
-  // 眼睛高光
-  ellipsoid(pos,col,-0.13,1.09,0.37,0.025,0.025,0.02,0xffffff,12);
-  ellipsoid(pos,col,0.17,1.09,0.37,0.025,0.025,0.02,0xffffff,12);
-  if (p.snout === "beak") { ellipsoid(pos,col,0,1.44,0,0.13,0.08,0.11,0xd83a4a,45); }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
-  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(col), 3));
-  const mat = new THREE.PointsMaterial({ size: 0.17, map: texHot, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-  const pts = new THREE.Points(geo, mat);
-  pts.scale.setScalar(1.7);
-  petGroup.add(pts);
-  return pts;
+  const p = PETS[zi], g = new THREE.Group();
+  const snake = p.ear === "none";
+  if (snake) {
+    // 蛇：横躺长身 + 小头
+    pmk(g, petSphere, p.body, 0, 0.45, 0, 0.55, 0.22, 0.22);
+    pmk(g, petSphere, p.body, 0, 0.5, 0.32, 0.26, 0.22, 0.22);
+    pmk(g, petSphere, 0x14100c, -0.1, 0.56, 0.5, 0.05, 0.05, 0.04, );
+    pmk(g, petSphere, 0x14100c, 0.1, 0.56, 0.5, 0.05, 0.05, 0.04);
+  } else {
+    // 身体 + 大脑袋 + 肚皮
+    pmk(g, petSphere, p.body, 0, 0.42, 0, 0.34, 0.34, 0.28);
+    pmk(g, petSphere, p.body, 0, 1.0, 0.05, 0.4, 0.38, 0.36);
+    pmk(g, petSphere, p.belly, 0, 0.42, 0.2, 0.22, 0.24, 0.14);
+    // 四脚
+    [[-0.2, 0.12, 0.16], [0.2, 0.12, 0.16], [-0.2, 0.12, -0.16], [0.2, 0.12, -0.16]].forEach(pt =>
+      pmk(g, petSphere, p.body, pt[0], pt[1], pt[2], 0.13, 0.12, 0.13));
+    // 耳朵
+    if (p.ear === "round") { pmk(g, petSphere, p.body, -0.27, 1.38, 0, 0.17, 0.19, 0.14); pmk(g, petSphere, p.body, 0.27, 1.38, 0, 0.17, 0.19, 0.14); }
+    else if (p.ear === "long") { pmk(g, petSphere, p.body, -0.15, 1.58, 0, 0.1, 0.32, 0.09); pmk(g, petSphere, p.body, 0.15, 1.58, 0, 0.1, 0.32, 0.09); }
+    else if (p.ear === "flat") { pmk(g, petSphere, p.body, -0.31, 1.24, 0, 0.21, 0.12, 0.14); pmk(g, petSphere, p.body, 0.31, 1.24, 0, 0.21, 0.12, 0.14); }
+    else if (p.ear === "horn") { pmk(g, petCone, 0xe8d8a8, -0.23, 1.42, 0, 0.08, 0.22, 0.08); pmk(g, petCone, 0xe8d8a8, 0.23, 1.42, 0, 0.08, 0.22, 0.08); }
+    // 尾巴
+    if (p.tail === "thin") { pmk(g, petSphere, p.body, 0, 0.45, -0.4, 0.06, 0.3, 0.06); }
+    else if (p.tail === "long") { pmk(g, petSphere, p.body, 0, 0.72, -0.42, 0.06, 0.44, 0.06); }
+    else if (p.tail === "bush") { pmk(g, petSphere, p.belly, 0, 0.4, -0.38, 0.18, 0.18, 0.18); }
+    else if (p.tail === "feather") { pmk(g, petSphere, p.body, 0, 0.82, -0.4, 0.11, 0.36, 0.11); }
+    // 口鼻
+    if (p.snout === "round") { pmk(g, petSphere, p.belly, 0, 0.94, 0.34, 0.15, 0.12, 0.13); }
+    else if (p.snout === "wide") { pmk(g, petSphere, p.belly, 0, 0.92, 0.34, 0.22, 0.13, 0.14); }
+    else if (p.snout === "long") { pmk(g, petSphere, p.belly, 0, 0.92, 0.36, 0.12, 0.17, 0.2); }
+    else if (p.snout === "pig") { pmk(g, petSphere, 0xd88a92, 0, 0.95, 0.34, 0.16, 0.11, 0.13); }
+    else if (p.snout === "beak") { pmk(g, petCone, 0xe8b85a, 0, 0.98, 0.4, 0.1, 0.12, 0.1); pmk(g, petSphere, 0xd83a4a, 0, 1.44, 0, 0.13, 0.08, 0.11); }
+    // 大眼睛 + 高光
+    pmk(g, petSphere, 0x14100c, -0.15, 1.06, 0.33, 0.075, 0.085, 0.05);
+    pmk(g, petSphere, 0x14100c, 0.15, 1.06, 0.33, 0.075, 0.085, 0.05);
+    pmk(g, petSphere, 0xffffff, -0.13, 1.09, 0.37, 0.025, 0.025, 0.02);
+    pmk(g, petSphere, 0xffffff, 0.17, 1.09, 0.37, 0.025, 0.025, 0.02);
+  }
+  g.scale.setScalar(2.0);
+  petGroup.add(g);
+  return g;
 }
 let petPts = null;
 function switchPet(zi) {
@@ -794,7 +864,7 @@ function rebuildStyle(styleIdx) {
   const pos = treeGeo.attributes.position.array;
   tFrom.set(pos);
   computeTargets(styleIdx);
-  scatterOrnaments(); scatterOrns();
+  scatterOrnaments(); scatterOrns(); computeLights();
   ballGeo.attributes.position.needsUpdate = true;
   // 火焰/挂饰位置按新轮廓重散
   for (let i = 0; i < FLAME_N; i++) resetFlame(i);
@@ -805,7 +875,8 @@ function rebuildStyle(styleIdx) {
 
 /* ---------- 随聚合淡入的元素清单 ---------- */
 const faders = [
-  { obj: ballPts, base: 0.7 }, { obj: tassPts, base: 0.6 }, { obj: flame, base: 0.55 },
+  { obj: ballPts, base: 0.95 }, { obj: tassPts, base: 0.9 }, { obj: lightPts, base: 0.95 },
+  { obj: flame, base: 0.55 },
   { obj: lotus1, base: 0.6 }, { obj: lotus2, base: 0.6 }, { obj: ring1, base: 0.5 },
   { obj: ring2, base: 0.5 }, { obj: star, base: 0.5 }, { obj: ornGroup, base: 1 },
   { obj: gifts, base: 1 }
@@ -915,16 +986,16 @@ function animate() {
     if (fo[i * 3 + 1] < 0) { fo[i * 3 + 1] = 9; fo[i * 3] = rand(-6, 6); fo[i * 3 + 2] = rand(-6, 6); } }
   foilGeo.attributes.position.needsUpdate = true;
 
-  starCore.rotation.y += dt * 1.2; star.scale.setScalar(1 + Math.sin(t * 2) * 0.08);
+  star.rotation.y += dt * 1.2; star.scale.setScalar(1 + Math.sin(t * 2) * 0.08);
 
   // 萌宠始终锚定相机右前方，面朝镜头 + 上下浮动
   const _cd = camera.getWorldDirection(new THREE.Vector3());
   const _rt = new THREE.Vector3().crossVectors(_cd, camera.up).normalize();
-  petGroup.position.set(_rt.x * 4.3, 0.35 + Math.sin(t * 1.4) * 0.08, _rt.z * 4.3);
-  petGroup.rotation.y = Math.atan2(_cd.x, _cd.z) + Math.sin(t * 0.6) * 0.15;
-  if (petPts) petPts.material.opacity = Math.min(0.9, petPts.material.opacity + dt * 1.2);
+  petGroup.position.set(_rt.x * 3.4, 1.5 + Math.sin(t * 1.4) * 0.1, _rt.z * 3.4 + 0.6);
+  petGroup.rotation.y = Math.atan2(-_cd.x, -_cd.z) + Math.sin(t * 0.6) * 0.15;
+  if (petPts) { petPts._op = Math.min(0.98, (petPts._op || 0) + dt * 1.2); setPetOpacity(petPts, petPts._op); }
   for (let k = petFadeList.length - 1; k >= 0; k--) {
-    const f = petFadeList[k]; f.op -= dt * 1.5; f.pts.material.opacity = Math.max(0, f.op) * 0.9;
+    const f = petFadeList[k]; f.op -= dt * 1.5; setPetOpacity(f.pts, Math.max(0, f.op) * 0.9);
     if (f.op <= 0) { petGroup.remove(f.pts); petFadeList.splice(k, 1); }
   }
 
