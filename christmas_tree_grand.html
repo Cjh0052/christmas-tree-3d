@@ -93,7 +93,7 @@
     <button id="btnRotate">⏸ 暂停旋转</button>
     <button id="btnReborn">✦ 重新聚合</button>
   </div>
-  <div class="pet-tag" id="petTag">🐾 萌宠 · 鼠</div>
+  <div class="pet-tag" id="petTag">🐾 护法 · 鼠 × 螃蟹</div>
   <div id="blessing">
     <div class="big">🎄 圣诞快乐 · 愿你所愿皆成真 ✨</div>
     <div class="sub" id="blessSub">星光不负赶路人 · 岁岁安康</div>
@@ -740,28 +740,50 @@ const mountainMat = new THREE.MeshBasicMaterial({ color: 0x111626, transparent: 
   m.position.set(x, h/2 - 0.3, z); m.rotation.y = Math.random(); scene.add(m);
 });
 
-/* ===================== 十二生肖粒子萌宠 ===================== */
-const PETS = [
-  { name:"鼠", body:0xc8c0b8, belly:0xffffff, ear:"flat", tail:"thin",  snout:"round" },
-  { name:"牛", body:0xe89a55, belly:0xffe8c8, ear:"horn", tail:"thin",  snout:"wide" },
-  { name:"虎", body:0xffa82e, belly:0xfff0d0, ear:"round", tail:"long",  snout:"round" },
-  { name:"兔", body:0xfff2ee, belly:0xffffff, ear:"long", tail:"bush",  snout:"round" },
-  { name:"龙", body:0x4fd8c0, belly:0xe0fff5, ear:"horn", tail:"long",  snout:"horn" },
-  { name:"蛇", body:0x9fe87a, belly:0xe8ffd8, ear:"none", tail:"none",   snout:"none" },
-  { name:"马", body:0xd88a50, belly:0xffe8d0, ear:"round", tail:"long",  snout:"long" },
-  { name:"羊", body:0xf5ecd8, belly:0xffffff, ear:"horn", tail:"bush",  snout:"round" },
-  { name:"猴", body:0xd88a58, belly:0xffe0b8, ear:"round", tail:"long",  snout:"round" },
-  { name:"鸡", body:0xe8d070, belly:0xfff0d8, ear:"none", tail:"feather",snout:"beak" },
-  { name:"狗", body:0xf0b870, belly:0xffe8c0, ear:"round", tail:"thin",  snout:"wide" },
-  { name:"猪", body:0xffa8b8, belly:0xffe0e4, ear:"flat", tail:"thin",   snout:"pig" }
+/* ===================== 双护法动物（28 种不重复） ===================== */
+const ANIMALS = [
+  { name:"鼠",   body:0xb8b0c0, belly:0xffffff, ear:"flat", tail:"thin",  snout:"round" },
+  { name:"牛",   body:0xe89a55, belly:0xffe8c8, ear:"horn", tail:"thin",  snout:"wide" },
+  { name:"虎",   body:0xffa82e, belly:0xfff0d0, ear:"round",tail:"long",  snout:"round" },
+  { name:"兔",   body:0xfff2ee, belly:0xffffff, ear:"long",tail:"bush",  snout:"round" },
+  { name:"龙",   body:0x4fd8c0, belly:0xe0fff5, ear:"horn", tail:"long",  snout:"horn" },
+  { name:"蛇",   body:0x9fe87a, belly:0xe8ffd8, kind:"reptile" },
+  { name:"马",   body:0xd88a50, belly:0xffe8d0, ear:"round",tail:"long",  snout:"long" },
+  { name:"羊",   body:0xf5ecd8, belly:0xffffff, ear:"horn", tail:"bush",  snout:"round" },
+  { name:"猴",   body:0xd88a58, belly:0xffe0b8, ear:"round",tail:"long",  snout:"round" },
+  { name:"鸡",   body:0xe8d070, belly:0xfff0d8, kind:"bird", tail:"feather",snout:"beak" },
+  { name:"狗",   body:0xf0b870, belly:0xffe8c0, ear:"round",tail:"thin",  snout:"wide" },
+  { name:"猪",   body:0xffa8b8, belly:0xffe0e4, ear:"flat", tail:"thin",  snout:"pig" },
+  { name:"螃蟹", body:0xe8503a, belly:0xffb0a0, kind:"crab" },
+  { name:"狐狸", body:0xe8782e, belly:0xffffff, ear:"tri",   tail:"bush",  snout:"long" },
+  { name:"熊猫", body:0xf2f2f2, belly:0xffffff, ear:"round",tail:"none",  snout:"round", extra:"panda" },
+  { name:"考拉", body:0x9a8a80, belly:0xe8e0d8, ear:"round",tail:"none",  snout:"long" },
+  { name:"企鹅", body:0x2a2e38, belly:0xffffff, kind:"bird", snout:"beak", extra:"penguin" },
+  { name:"青蛙", body:0x7ed85a, belly:0xe8ffd8, kind:"reptile", extra:"frog" },
+  { name:"猫头鹰",body:0x8a6a4a, belly:0xe8d8b0, kind:"bird", snout:"beak", extra:"owl" },
+  { name:"小鹿", body:0xc88a5a, belly:0xffe8d8, ear:"round",tail:"thin",  snout:"long", extra:"antler" },
+  { name:"刺猬", body:0xb88a5a, belly:0xf0e0c8, ear:"round",tail:"none",  snout:"long", extra:"spike" },
+  { name:"松鼠", body:0xc8783a, belly:0xffe0b8, ear:"round",tail:"bush",  snout:"round" },
+  { name:"橘猫", body:0xf0a04a, belly:0xffe8c8, ear:"tri",  tail:"long",  snout:"round" },
+  { name:"小鸭", body:0xf0d050, belly:0xffffff, kind:"bird", snout:"beak", extra:"duck" },
+  { name:"棕熊", body:0x8a5a3a, belly:0xd8b890, ear:"round",tail:"none",  snout:"wide" },
+  { name:"海豹", body:0x9aa8b0, belly:0xe8eef0, kind:"seal" },
+  { name:"火烈鸟",body:0xf08aa0, belly:0xffe0e8, kind:"bird", snout:"beak", extra:"flamingo" },
+  { name:"蝴蝶", body:0x7a5cd8, belly:0xd8ccff, kind:"bug" }
 ];
+/* 每组左右两只护法（28 种全不重复；组 0 王俊凯含螃蟹） */
+const PAIRS = [
+  [0, 12], [13, 1], [2, 14], [3, 15], [4, 16], [17, 5], [6, 18],
+  [7, 19], [8, 20], [21, 9], [10, 22], [11, 23], [24, 25], [26, 27]
+];
+
 const petGroup = new THREE.Group();
-petGroup.position.set(4.3, 0.35, 1.6);
 scene.add(petGroup);
 const petFadeList = [];
 
 const petSphere = new THREE.SphereGeometry(1, 22, 16);
 const petCone = new THREE.ConeGeometry(1, 1, 12);
+const petCyl = new THREE.CylinderGeometry(1, 1, 1, 10);
 function petMat(color) {
   return new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.1, emissive: color, emissiveIntensity: 0.22, transparent: true, opacity: 0 });
 }
@@ -769,57 +791,124 @@ function pmk(parent, geo, color, x, y, z, sx, sy, sz) {
   const m = new THREE.Mesh(geo, petMat(color));
   m.position.set(x, y, z); m.scale.set(sx, sy, sz); parent.add(m); return m;
 }
+function petEyes(g, y, z, dx, r) {
+  pmk(g, petSphere, 0x14100c, -dx, y, z, r, r * 1.1, r * 0.6);
+  pmk(g, petSphere, 0x14100c, dx, y, z, r, r * 1.1, r * 0.6);
+  pmk(g, petSphere, 0xffffff, -dx + 0.02, y + r * 0.3, z + r * 0.5, r * 0.3, r * 0.3, r * 0.25);
+  pmk(g, petSphere, 0xffffff, dx + 0.02, y + r * 0.3, z + r * 0.5, r * 0.3, r * 0.3, r * 0.25);
+}
 function setPetOpacity(obj, op) {
   obj.traverse(o => { if (o.material && 'opacity' in o.material) o.material.opacity = op; });
 }
-function buildPet(zi) {
-  const p = PETS[zi], g = new THREE.Group();
-  const snake = p.ear === "none";
-  if (snake) {
-    // 蛇：横躺长身 + 小头
-    pmk(g, petSphere, p.body, 0, 0.45, 0, 0.55, 0.22, 0.22);
-    pmk(g, petSphere, p.body, 0, 0.5, 0.32, 0.26, 0.22, 0.22);
-    pmk(g, petSphere, 0x14100c, -0.1, 0.56, 0.5, 0.05, 0.05, 0.04, );
-    pmk(g, petSphere, 0x14100c, 0.1, 0.56, 0.5, 0.05, 0.05, 0.04);
-  } else {
-    // 身体 + 大脑袋 + 肚皮
-    pmk(g, petSphere, p.body, 0, 0.42, 0, 0.34, 0.34, 0.28);
-    pmk(g, petSphere, p.body, 0, 1.0, 0.05, 0.4, 0.38, 0.36);
-    pmk(g, petSphere, p.belly, 0, 0.42, 0.2, 0.22, 0.24, 0.14);
-    // 四脚
-    [[-0.2, 0.12, 0.16], [0.2, 0.12, 0.16], [-0.2, 0.12, -0.16], [0.2, 0.12, -0.16]].forEach(pt =>
-      pmk(g, petSphere, p.body, pt[0], pt[1], pt[2], 0.13, 0.12, 0.13));
-    // 耳朵
-    if (p.ear === "round") { pmk(g, petSphere, p.body, -0.27, 1.38, 0, 0.17, 0.19, 0.14); pmk(g, petSphere, p.body, 0.27, 1.38, 0, 0.17, 0.19, 0.14); }
-    else if (p.ear === "long") { pmk(g, petSphere, p.body, -0.15, 1.58, 0, 0.1, 0.32, 0.09); pmk(g, petSphere, p.body, 0.15, 1.58, 0, 0.1, 0.32, 0.09); }
-    else if (p.ear === "flat") { pmk(g, petSphere, p.body, -0.31, 1.24, 0, 0.21, 0.12, 0.14); pmk(g, petSphere, p.body, 0.31, 1.24, 0, 0.21, 0.12, 0.14); }
-    else if (p.ear === "horn") { pmk(g, petCone, 0xe8d8a8, -0.23, 1.42, 0, 0.08, 0.22, 0.08); pmk(g, petCone, 0xe8d8a8, 0.23, 1.42, 0, 0.08, 0.22, 0.08); }
-    // 尾巴
-    if (p.tail === "thin") { pmk(g, petSphere, p.body, 0, 0.45, -0.4, 0.06, 0.3, 0.06); }
-    else if (p.tail === "long") { pmk(g, petSphere, p.body, 0, 0.72, -0.42, 0.06, 0.44, 0.06); }
-    else if (p.tail === "bush") { pmk(g, petSphere, p.belly, 0, 0.4, -0.38, 0.18, 0.18, 0.18); }
-    else if (p.tail === "feather") { pmk(g, petSphere, p.body, 0, 0.82, -0.4, 0.11, 0.36, 0.11); }
-    // 口鼻
-    if (p.snout === "round") { pmk(g, petSphere, p.belly, 0, 0.94, 0.34, 0.15, 0.12, 0.13); }
-    else if (p.snout === "wide") { pmk(g, petSphere, p.belly, 0, 0.92, 0.34, 0.22, 0.13, 0.14); }
-    else if (p.snout === "long") { pmk(g, petSphere, p.belly, 0, 0.92, 0.36, 0.12, 0.17, 0.2); }
-    else if (p.snout === "pig") { pmk(g, petSphere, 0xd88a92, 0, 0.95, 0.34, 0.16, 0.11, 0.13); }
-    else if (p.snout === "beak") { pmk(g, petCone, 0xe8b85a, 0, 0.98, 0.4, 0.1, 0.12, 0.1); pmk(g, petSphere, 0xd83a4a, 0, 1.44, 0, 0.13, 0.08, 0.11); }
-    // 大眼睛 + 高光
-    pmk(g, petSphere, 0x14100c, -0.15, 1.06, 0.33, 0.075, 0.085, 0.05);
-    pmk(g, petSphere, 0x14100c, 0.15, 1.06, 0.33, 0.075, 0.085, 0.05);
-    pmk(g, petSphere, 0xffffff, -0.13, 1.09, 0.37, 0.025, 0.025, 0.02);
-    pmk(g, petSphere, 0xffffff, 0.17, 1.09, 0.37, 0.025, 0.025, 0.02);
+
+function buildQuad(a, g) {
+  pmk(g, petSphere, a.body, 0, 0.42, 0, 0.34, 0.34, 0.28);
+  pmk(g, petSphere, a.body, 0, 1.0, 0.05, 0.4, 0.38, 0.36);
+  pmk(g, petSphere, a.belly, 0, 0.42, 0.2, 0.22, 0.24, 0.14);
+  [[-0.2, 0.12, 0.16], [0.2, 0.12, 0.16], [-0.2, 0.12, -0.16], [0.2, 0.12, -0.16]].forEach(pt =>
+    pmk(g, petSphere, a.body, pt[0], pt[1], pt[2], 0.13, 0.12, 0.13));
+  if (a.ear === "round") { pmk(g, petSphere, a.body, -0.27, 1.38, 0, 0.17, 0.19, 0.14); pmk(g, petSphere, a.body, 0.27, 1.38, 0, 0.17, 0.19, 0.14); }
+  else if (a.ear === "long") { pmk(g, petSphere, a.body, -0.15, 1.58, 0, 0.1, 0.32, 0.09); pmk(g, petSphere, a.body, 0.15, 1.58, 0, 0.1, 0.32, 0.09); }
+  else if (a.ear === "flat") { pmk(g, petSphere, a.body, -0.31, 1.24, 0, 0.21, 0.12, 0.14); pmk(g, petSphere, a.body, 0.31, 1.24, 0, 0.21, 0.12, 0.14); }
+  else if (a.ear === "tri") { pmk(g, petCone, a.body, -0.24, 1.4, 0, 0.11, 0.2, 0.09); pmk(g, petCone, a.body, 0.24, 1.4, 0, 0.11, 0.2, 0.09); }
+  else if (a.ear === "horn") { pmk(g, petCone, 0xe8d8a8, -0.23, 1.42, 0, 0.08, 0.22, 0.08); pmk(g, petCone, 0xe8d8a8, 0.23, 1.42, 0, 0.08, 0.22, 0.08); }
+  if (a.tail === "thin") { pmk(g, petSphere, a.body, 0, 0.45, -0.4, 0.06, 0.3, 0.06); }
+  else if (a.tail === "long") { pmk(g, petSphere, a.body, 0, 0.72, -0.42, 0.06, 0.44, 0.06); }
+  else if (a.tail === "bush") { pmk(g, petSphere, a.belly, 0, 0.4, -0.38, 0.18, 0.18, 0.18); }
+  if (a.snout === "round") { pmk(g, petSphere, a.belly, 0, 0.94, 0.34, 0.15, 0.12, 0.13); }
+  else if (a.snout === "wide") { pmk(g, petSphere, a.belly, 0, 0.92, 0.34, 0.22, 0.13, 0.14); }
+  else if (a.snout === "long") { pmk(g, petSphere, a.belly, 0, 0.92, 0.36, 0.12, 0.17, 0.2); }
+  else if (a.snout === "pig") { pmk(g, petSphere, 0xd88a92, 0, 0.95, 0.34, 0.16, 0.11, 0.13); }
+  else if (a.snout === "horn") { pmk(g, petSphere, a.belly, 0, 0.94, 0.34, 0.14, 0.13, 0.14); }
+  petEyes(g, 1.06, 0.33, 0.15, 0.075);
+  if (a.extra === "panda") {
+    pmk(g, petSphere, 0x1c1c1c, -0.27, 1.38, 0, 0.15, 0.17, 0.12); pmk(g, petSphere, 0x1c1c1c, 0.27, 1.38, 0, 0.15, 0.17, 0.12);
+    pmk(g, petSphere, 0x1c1c1c, -0.18, 1.06, 0.36, 0.09, 0.11, 0.05); pmk(g, petSphere, 0x1c1c1c, 0.18, 1.06, 0.36, 0.09, 0.11, 0.05);
+  } else if (a.extra === "antler") {
+    pmk(g, petCone, 0xd8b878, -0.22, 1.5, 0, 0.06, 0.2, 0.06); pmk(g, petCone, 0xd8b878, 0.22, 1.5, 0, 0.06, 0.2, 0.06);
+  } else if (a.extra === "spike") {
+    for (let i = -2; i <= 2; i++) pmk(g, petCone, 0x6a4a2a, i * 0.12, 0.78, -0.05, 0.06, 0.14, 0.06);
   }
+}
+
+function buildBird(a, g) {
+  pmk(g, petSphere, a.body, 0, 0.55, 0, 0.32, 0.38, 0.28);
+  pmk(g, petSphere, a.body, 0, 1.05, 0.08, 0.28, 0.26, 0.24);
+  pmk(g, petSphere, a.belly, 0, 0.55, 0.2, 0.2, 0.28, 0.12);
+  pmk(g, petSphere, a.body, -0.32, 0.6, 0, 0.14, 0.26, 0.1); pmk(g, petSphere, a.body, 0.32, 0.6, 0, 0.14, 0.26, 0.1);
+  if (a.extra === "penguin") { pmk(g, petSphere, 0xffffff, 0, 0.55, 0.22, 0.18, 0.28, 0.08); }
+  if (a.extra === "owl") { petEyes(g, 1.08, 0.3, 0.13, 0.11); } else { petEyes(g, 1.06, 0.3, 0.12, 0.06); }
+  if (a.snout === "beak") { pmk(g, petCone, 0xe8b85a, 0, 1.0, 0.36, 0.09, a.extra === "duck" ? 0.06 : 0.12, 0.09); }
+  if (a.extra === "flamingo") {
+    pmk(g, petCyl, a.body, 0, 0.3, 0, 0.03, 0.4, 0.03); pmk(g, petCyl, a.body, 0.12, 0.3, 0, 0.03, 0.4, 0.03);
+    pmk(g, petCyl, a.body, 0, 1.15, 0.05, 0.04, 0.4, 0.04);
+  } else {
+    pmk(g, petCyl, 0xe8c060, -0.1, 0.12, 0.1, 0.03, 0.16, 0.03); pmk(g, petCyl, 0xe8c060, 0.1, 0.12, 0.1, 0.03, 0.16, 0.03);
+  }
+}
+
+function buildReptile(a, g) {
+  if (a.extra === "frog") {
+    pmk(g, petSphere, a.body, 0, 0.4, 0, 0.4, 0.22, 0.3);
+    pmk(g, petSphere, a.body, 0, 0.55, 0.2, 0.24, 0.2, 0.2);
+    pmk(g, petSphere, 0x14100c, -0.16, 0.66, 0.3, 0.08, 0.08, 0.06); pmk(g, petSphere, 0x14100c, 0.16, 0.66, 0.3, 0.08, 0.08, 0.06);
+    pmk(g, petSphere, a.belly, 0, 0.36, 0.24, 0.22, 0.14, 0.12);
+  } else {
+    pmk(g, petSphere, a.body, 0, 0.45, 0, 0.55, 0.22, 0.22);
+    pmk(g, petSphere, a.body, 0, 0.5, 0.32, 0.26, 0.22, 0.22);
+    pmk(g, petSphere, 0x14100c, -0.1, 0.56, 0.5, 0.05, 0.05, 0.04); pmk(g, petSphere, 0x14100c, 0.1, 0.56, 0.5, 0.05, 0.05, 0.04);
+  }
+}
+
+function buildCrab(a, g) {
+  pmk(g, petSphere, a.body, 0, 0.45, 0, 0.42, 0.18, 0.3);
+  pmk(g, petSphere, a.belly, 0, 0.4, 0.18, 0.28, 0.1, 0.18);
+  // 双螯
+  pmk(g, petSphere, a.body, -0.5, 0.6, 0.15, 0.14, 0.12, 0.12); pmk(g, petSphere, a.body, 0.5, 0.6, 0.15, 0.14, 0.12, 0.12);
+  pmk(g, petCone, a.body, -0.5, 0.72, 0.15, 0.08, 0.12, 0.08); pmk(g, petCone, a.body, 0.5, 0.72, 0.15, 0.08, 0.12, 0.08);
+  // 眼柄 + 眼珠
+  pmk(g, petCyl, a.body, -0.14, 0.66, 0.22, 0.02, 0.14, 0.02); pmk(g, petCyl, a.body, 0.14, 0.66, 0.22, 0.02, 0.14, 0.02);
+  pmk(g, petSphere, 0x14100c, -0.14, 0.75, 0.22, 0.05, 0.05, 0.05); pmk(g, petSphere, 0x14100c, 0.14, 0.75, 0.22, 0.05, 0.05, 0.05);
+  // 八条腿
+  for (let s = -1; s <= 1; s += 2) for (let i = 0; i < 4; i++)
+    pmk(g, petCyl, a.body, s * (0.42 + i * 0.04), 0.3, -0.1 + i * 0.1, 0.025, 0.16, 0.025);
+}
+
+function buildSeal(a, g) {
+  pmk(g, petSphere, a.body, 0, 0.45, 0, 0.5, 0.26, 0.26);
+  pmk(g, petSphere, a.body, 0, 0.55, 0.34, 0.26, 0.22, 0.22);
+  pmk(g, petSphere, a.belly, 0, 0.4, 0.2, 0.3, 0.16, 0.16);
+  petEyes(g, 0.6, 0.5, 0.11, 0.07);
+  pmk(g, petSphere, 0x14100c, 0, 0.5, 0.52, 0.05, 0.04, 0.04);
+}
+
+function buildBug(a, g) {
+  pmk(g, petSphere, a.body, 0, 0.6, 0, 0.1, 0.3, 0.12);
+  pmk(g, petSphere, a.belly, -0.28, 0.65, 0, 0.26, 0.05, 0.2); pmk(g, petSphere, a.belly, 0.28, 0.65, 0, 0.26, 0.05, 0.2);
+  pmk(g, petSphere, 0x14100c, -0.05, 0.92, 0.06, 0.05, 0.05, 0.04); pmk(g, petSphere, 0x14100c, 0.05, 0.92, 0.06, 0.05, 0.05, 0.04);
+}
+
+function buildAnimal(ai) {
+  const a = ANIMALS[ai], g = new THREE.Group();
+  const k = a.kind || "quad";
+  if (k === "crab") buildCrab(a, g);
+  else if (k === "bird") buildBird(a, g);
+  else if (k === "reptile") buildReptile(a, g);
+  else if (k === "seal") buildSeal(a, g);
+  else if (k === "bug") buildBug(a, g);
+  else buildQuad(a, g);
   g.scale.setScalar(2.0);
   petGroup.add(g);
   return g;
 }
-let petPts = null;
-function switchPet(zi) {
-  if (petPts) { petFadeList.push({ pts: petPts, op: 1 }); petGroup.remove(petPts); }
-  petPts = buildPet(zi);
-  document.getElementById('petTag').textContent = `🐾 萌宠 · ${PETS[zi].name}`;
+
+let petL = null, petR = null;
+function switchPair(gi) {
+  const [li, ri] = PAIRS[gi];
+  if (petL) { petFadeList.push({ pts: petL, op: 1 }); petGroup.remove(petL); }
+  if (petR) { petFadeList.push({ pts: petR, op: 1 }); petGroup.remove(petR); }
+  petL = buildAnimal(li); petR = buildAnimal(ri);
+  document.getElementById('petTag').textContent = `🐾 护法 · ${ANIMALS[li].name} × ${ANIMALS[ri].name}`;
 }
 
 /* ---------- 主题联动：颜色绑定与平滑过渡 ---------- */
@@ -894,7 +983,7 @@ function applyFade(fade) {
 function applyGroup(idx) {
   applyTheme(idx);
   rebuildStyle(idx % STYLES.length);
-  switchPet(idx % PETS.length);
+  switchPair(idx);
 }
 
 /* ---------- 聚合：满屏飘散 -> 聚拢 -> 造型过渡 ---------- */
@@ -991,9 +1080,18 @@ function animate() {
   // 萌宠始终锚定相机右前方，面朝镜头 + 上下浮动
   const _cd = camera.getWorldDirection(new THREE.Vector3());
   const _rt = new THREE.Vector3().crossVectors(_cd, camera.up).normalize();
-  petGroup.position.set(_rt.x * 3.4, 1.5 + Math.sin(t * 1.4) * 0.1, _rt.z * 3.4 + 0.6);
-  petGroup.rotation.y = Math.atan2(-_cd.x, -_cd.z) + Math.sin(t * 0.6) * 0.15;
-  if (petPts) { petPts._op = Math.min(0.98, (petPts._op || 0) + dt * 1.2); setPetOpacity(petPts, petPts._op); }
+  const facing = Math.atan2(-_cd.x, -_cd.z);
+  const py = 1.35 + Math.sin(t * 1.4) * 0.1;
+  if (petL) {
+    petL.position.set(-_rt.x * 3.9, py, -_rt.z * 3.9 + 0.3);
+    petL.rotation.y = facing;
+    petL._op = Math.min(0.98, (petL._op || 0) + dt * 1.2); setPetOpacity(petL, petL._op);
+  }
+  if (petR) {
+    petR.position.set(_rt.x * 3.9, py, _rt.z * 3.9 + 0.3);
+    petR.rotation.y = facing;
+    petR._op = Math.min(0.98, (petR._op || 0) + dt * 1.2); setPetOpacity(petR, petR._op);
+  }
   for (let k = petFadeList.length - 1; k >= 0; k--) {
     const f = petFadeList[k]; f.op -= dt * 1.5; setPetOpacity(f.pts, Math.max(0, f.op) * 0.9);
     if (f.op <= 0) { petGroup.remove(f.pts); petFadeList.splice(k, 1); }
