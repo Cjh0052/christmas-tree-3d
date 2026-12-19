@@ -1278,6 +1278,37 @@ renderTabs(); showBig();
 startAuto();
 animate();
 
+/* ---------- 页面内录屏：自动跑完聚拢与各组轮换，导出 WebM ---------- */
+window.__startRecording = function (durationSec) {
+  stopAuto();
+  const canvas = renderer.domElement;
+  const stream = canvas.captureStream(60);
+  const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
+    .find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const opts = mime ? { mimeType: mime, videoBitsPerSecond: 8_000_000 } : { videoBitsPerSecond: 8_000_000 };
+  const rec = new MediaRecorder(stream, opts);
+  const chunks = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    const blob = new Blob(chunks, { type: 'video/webm' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'christmas_tree_showcase.webm';
+    document.body.appendChild(a); a.click(); a.remove();
+    window.__recordBlob = blob;
+  };
+  rec.start(250);
+  let gi = curGroup;
+  const steps = setInterval(() => {
+    gi = (gi + 1) % GALLERY.length; bigIdx = 0; applyGroup(gi); showBig();
+  }, 2200);
+  setTimeout(() => { clearInterval(steps); rec.stop(); startAuto(); }, durationSec * 1000);
+  window.__rec = rec;
+};
+// 带 ?record=秒数 打开时自动录制整段演示并导出 WebM（页面主世界自启，不依赖外部调用）
+const _recM = location.search.match(/record=(\d+)/);
+if (_recM) setTimeout(() => window.__startRecording(+_recM[1]), 400);
+
 addEventListener('resize', () => {
   camera.aspect = app.clientWidth / app.clientHeight; camera.updateProjectionMatrix();
   renderer.setSize(app.clientWidth, app.clientHeight);

@@ -11,6 +11,8 @@ resolv.mjs
 _check.js
 *.bak.html
 clean_log.txt
+*.webm
+*.mp4
 
 # 系统
 Thumbs.db
