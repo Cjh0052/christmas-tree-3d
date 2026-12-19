@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Python 代码查看器</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0d1117; color: #e6edf3; font-family: "Consolas", "Microsoft YaHei", monospace; display: flex; height: 100vh; }
+  aside { width: 280px; background: #161b22; border-right: 1px solid #30363d; padding: 18px 0; overflow-y: auto; flex-shrink: 0; }
+  aside h2 { font-size: 15px; padding: 0 18px 14px; color: #58a6ff; letter-spacing: 1px; }
+  .file { padding: 11px 18px; cursor: pointer; border-left: 3px solid transparent; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; }
+  .file:hover { background: #1f2937; }
+  .file.active { background: #1c2733; border-left-color: #ffd60a; }
+  .file .tag { font-size: 11px; color: #8b949e; }
+  main { flex: 1; display: flex; flex-direction: column; }
+  header { padding: 14px 24px; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; }
+  header .name { font-size: 15px; color: #ffd60a; }
+  header .meta { font-size: 12px; color: #8b949e; }
+  pre { flex: 1; overflow: auto; padding: 22px 26px; font-size: 13.5px; line-height: 1.7; }
+  code { font-family: Consolas, monospace; }
+  .cm { color: #8b949e; } .kw { color: #ff7b72; } .st { color: #a5d6ff; } .fn { color: #d2a8ff; }
+  .num { color: #79c0ff; } .op { color: #ffd60a; } .built { color: #7ee787; }
+  .empty { margin: auto; color: #8b949e; }
+</style>
+</head>
+<body>
+<aside>
+  <h2>📁 项目代码 / 页面</h2>
+  <div id="fileList"></div>
+</aside>
+<main>
+  <header>
+    <span class="name" id="curName">选择左侧文件查看</span>
+    <span class="meta" id="curMeta"></span>
+  </header>
+  <pre><code id="code"></code></pre>
+</main>
+
+<script>
+// 内置文件清单（相对本页面目录）
+const FILES = [
+  { path: "christmas_tree_3d.py",        label: "圣诞树 · 实心圆锥版",  type: "py" },
+  { path: "christmas_tree_particles.py", label: "圣诞树 · Plotly 粒子版", type: "py" },
+  { path: "christmas_tree_gpu.html",     label: "圣诞树 · GPU 粒子主页面", type: "html" },
+  { path: "christmas_tree_3d.html",     label: "页面 · 实心圆锥版",   type: "html" },
+  { path: "christmas_tree_particles.html", label: "页面 · Plotly 粒子版", type: "html" },
+];
+
+const listEl = document.getElementById("fileList");
+const codeEl = document.getElementById("code");
+const nameEl = document.getElementById("curName");
+const metaEl = document.getElementById("curMeta");
+
+FILES.forEach((f, i) => {
+  const div = document.createElement("div");
+  div.className = "file";
+  div.innerHTML = `<span>${f.label}</span><span class="tag">${f.type}</span>`;
+  div.onclick = () => load(f, div);
+  listEl.appendChild(div);
+});
+
+// 简单语法高亮（Python / HTML 通用）
+function highlight(src, type) {
+  let esc = src.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  if (type === "py") {
+    esc = esc.replace(/(^\s*)#.*$/gm, '<span class="cm">$1#…</span>');
+    esc = esc.replace(/\b(import|from|def|return|for|in|if|else|elif|while|import|as|with|lambda|None|True|False|not|and|or|try|except|finally|break|continue|class|self|range|len|print|np|go)\b/g, '<span class="kw">$1</span>');
+    esc = esc.replace(/("[^"]*"|'[^']*')/g, '<span class="st">$1</span>');
+    esc = esc.replace(/\b(\d+\.?\d*)\b/g, '<span class="num">$1</span>');
+  } else {
+    esc = esc.replace(/(&lt;!--.*?--&gt;)/g, '<span class="cm">$1</span>');
+    esc = esc.replace(/("[^"]*")/g, '<span class="st">$1</span>');
+  }
+  return esc;
+}
+
+async function load(f, el) {
+  document.querySelectorAll(".file").forEach(d => d.classList.remove("active"));
+  el.classList.add("active");
+  try {
+    const res = await fetch(f.path);
+    if (!res.ok) throw new Error("无法读取: " + res.status);
+    const text = await res.text();
+    codeEl.innerHTML = highlight(text, f.type);
+    nameEl.textContent = f.path;
+    metaEl.textContent = `${(text.length / 1024).toFixed(1)} KB · ${text.split("\n").length} 行`;
+  } catch (e) {
+    codeEl.innerHTML = `<span class="empty">读取失败：${e.message}<br><br>说明：浏览器 file:// 直接打开时可能禁止读取本地文件。<br>如需完整浏览，在目录下运行：<br>py -3.12 -m http.server 8000<br>然后访问 http://localhost:8000/code_viewer.html</span>`;
+    nameEl.textContent = f.path;
+  }
+}
+</script>
+</body>
+</html>
