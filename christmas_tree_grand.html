@@ -759,6 +759,54 @@ floatStar(-4.3, 4.5, -2.0, 0.16, 0xd9b86a); floatStar(4.3, 4.0, -2.0, 0.16, 0xd9
 floatStar(-2.6, 3.1, 2.0, 0.13, 0xb79af0); floatStar(2.6, 3.5, 2.0, 0.13, 0x8ad8c8);
 floatStar(-5.0, 3.0, 1.6, 0.12, 0xd9b86a); floatStar(5.0, 2.6, 1.6, 0.12, 0xd9b86a);
 
+/* ---------- 护法上空：飞舞蝴蝶 + 萤火虫 + 上空彩屑 ---------- */
+const critters = new THREE.Group(); scene.add(critters);
+const butterflies = [], fireflies = [];
+const wingGeo = new THREE.PlaneGeometry(0.42, 0.3);
+const bodyGeo = new THREE.CylinderGeometry(0.024, 0.02, 0.26, 6);
+const bfColors = [0xe8c878, 0xb79af0, 0xf09ac4, 0x8ad8c8, 0xf0a96a];
+function makeButterfly(side, color) {
+  const g = new THREE.Group();
+  const matL = new THREE.MeshBasicMaterial({ color, transparent: true, side: THREE.DoubleSide, opacity: 0.95, blending: THREE.NormalBlending, depthWrite: false });
+  const matR = matL.clone();
+  const wingL = new THREE.Mesh(wingGeo, matL); wingL.position.x = 0.17; wingL.rotation.z = 0.25;
+  const wingR = new THREE.Mesh(wingGeo, matR); wingR.position.x = -0.17; wingR.rotation.z = -0.25;
+  const body = new THREE.Mesh(bodyGeo, new THREE.MeshBasicMaterial({ color: 0x2a2118 }));
+  g.add(wingL, wingR, body);
+  critters.add(g);
+  butterflies.push({ g, wingL, wingR, side, baseY: rand(2.35, 3.3), orbitR: rand(0.35, 0.7),
+    phase: rand(0, Math.PI * 2), speed: rand(0.5, 1.0), yAmp: rand(0.18, 0.38), size: rand(1.2, 1.8) });
+}
+function makeFirefly(side, color) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+  critters.add(m);
+  fireflies.push({ m, side, baseY: rand(1.9, 3.2), orbitR: rand(0.4, 0.8), phase: rand(0, Math.PI * 2),
+    speed: rand(0.3, 0.7), baseOp: rand(0.6, 1.0) });
+}
+for (let s = 0; s < 2; s++) { const side = s === 0 ? -1 : 1;
+  for (let i = 0; i < 6; i++) makeButterfly(side, bfColors[(i + s) % bfColors.length]);
+  for (let i = 0; i < 6; i++) makeFirefly(side, bfColors[(i + s + 2) % bfColors.length]);
+}
+// 护法上空缓慢飘落的彩色光屑（独立小簇，两侧上空循环）
+const CONF_N = 120, confPos = new Float32Array(CONF_N * 3), confCol = new Float32Array(CONF_N * 3);
+const confSide = new Float32Array(CONF_N), confFall = new Float32Array(CONF_N), confDrift = new Float32Array(CONF_N);
+for (let i = 0; i < CONF_N; i++) {
+  confSide[i] = i % 2 === 0 ? -1 : 1;
+  confPos[i * 3] = confSide[i] * rand(3.0, 4.6);
+  confPos[i * 3 + 1] = rand(1.8, 3.6);
+  confPos[i * 3 + 2] = rand(-1.5, 2.5);
+  confFall[i] = rand(0.15, 0.4); confDrift[i] = rand(0, Math.PI * 2);
+  const c = new THREE.Color(bfColors[i % bfColors.length]);
+  confCol[i * 3] = c.r; confCol[i * 3 + 1] = c.g; confCol[i * 3 + 2] = c.b;
+}
+const confGeo = new THREE.BufferGeometry();
+confGeo.setAttribute('position', new THREE.BufferAttribute(confPos, 3));
+confGeo.setAttribute('color', new THREE.BufferAttribute(confCol, 3));
+const confetti = new THREE.Points(confGeo, new THREE.PointsMaterial({ size: 0.1, map: texHot, vertexColors: true,
+  transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
+critters.add(confetti);
+
 /* ---------- 背景加厚 ---------- */
 const groundGlow = new THREE.Mesh(new THREE.PlaneGeometry(15, 15),
   new THREE.MeshBasicMaterial({ map: texSoft, transparent: true, opacity: 0.13, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xc9a24b }));
@@ -1020,7 +1068,7 @@ const faders = [
   { obj: flame, base: 0.55 },
   { obj: lotus1, base: 0.6 }, { obj: lotus2, base: 0.6 }, { obj: ring1, base: 0.5 },
   { obj: ring2, base: 0.5 }, { obj: star, base: 0.5 }, { obj: ornGroup, base: 1 },
-  { obj: gifts, base: 1 }, { obj: floaters, base: 1 }
+  { obj: gifts, base: 1 }, { obj: floaters, base: 1 }, { obj: critters, base: 1 }
 ];
 function applyFade(fade) {
   faders.forEach(f => {
@@ -1153,6 +1201,31 @@ function animate() {
     const f = petFadeList[k]; f.op -= dt * 1.5; setPetOpacity(f.pts, Math.max(0, f.op) * 0.9);
     if (f.op <= 0) { petGroup.remove(f.pts); petFadeList.splice(k, 1); }
   }
+
+  // 护法上空：蝴蝶盘旋扇翼、萤火虫游走闪烁、彩屑飘落循环（跟随相机右向量）
+  butterflies.forEach(bf => {
+    const a = t * bf.speed + bf.phase;
+    const ox = Math.cos(a) * bf.orbitR, oz = Math.sin(a * 0.8) * 0.35;
+    const oy = bf.baseY + Math.sin(t * 1.2 + bf.phase) * bf.yAmp;
+    bf.g.position.set(_rt.x * bf.side * 3.9 + ox, oy, _rt.z * bf.side * 3.9 + oz + 0.3);
+    bf.g.rotation.y = facing; bf.g.scale.setScalar(bf.size);
+    const flap = Math.sin(t * 10 + bf.phase) * 0.75;
+    bf.wingL.rotation.y = flap; bf.wingR.rotation.y = -flap;
+  });
+  fireflies.forEach(ff => {
+    const a = t * ff.speed + ff.phase;
+    const ox = Math.cos(a) * ff.orbitR, oz = Math.sin(a * 1.1) * 0.4;
+    ff.m.position.set(_rt.x * ff.side * 3.9 + ox, ff.baseY + Math.sin(t * 1.5 + ff.phase) * 0.25,
+      _rt.z * ff.side * 3.9 + oz + 0.3);
+    ff.m.material.opacity = ff.baseOp * (0.45 + 0.55 * Math.sin(t * 3 + ff.phase));
+  });
+  const cp = confGeo.attributes.position.array;
+  for (let i = 0; i < CONF_N; i++) {
+    cp[i * 3 + 1] -= confFall[i] * dt;
+    cp[i * 3] += Math.sin(t * 1.2 + confDrift[i]) * 0.002;
+    if (cp[i * 3 + 1] < 1.6) { cp[i * 3 + 1] = 3.6; cp[i * 3] = confSide[i] * rand(3.0, 4.6); cp[i * 3 + 2] = rand(-1.5, 2.5); }
+  }
+  confGeo.attributes.position.needsUpdate = true;
 
   themeBind.forEach(b => b.color.lerp(b.target, 0.05));
   bgDust.rotation.y += dt * 0.012;
