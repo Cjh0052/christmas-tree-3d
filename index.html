@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 3D 圣诞树合集</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh; background: radial-gradient(ellipse at 50% 20%, #14213d 0%, #02030a 70%);
+    color: #e6edf3; font-family: "Microsoft YaHei", sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px;
+  }
+  h1 { font-size: 34px; letter-spacing: 3px; color: #ffd60a; text-shadow: 0 0 20px #ff5e78; margin-bottom: 12px; }
+  p.desc { color: #8b949e; margin-bottom: 36px; letter-spacing: 1px; }
+  .cards { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+  .card {
+    width: 280px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 18px; padding: 26px; text-align: center; transition: all .25s; text-decoration: none; color: #e6edf3;
+  }
+  .card:hover { transform: translateY(-6px); border-color: #ffe66d; background: rgba(255,230,109,.08); }
+  .card .icon { font-size: 44px; margin-bottom: 14px; }
+  .card h2 { font-size: 19px; margin-bottom: 8px; color: #7df9ff; }
+  .card span { font-size: 13px; color: #8b949e; }
+  .badge { display: inline-block; margin-top: 12px; font-size: 11px; padding: 3px 10px; border-radius: 10px; background: rgba(52,199,89,.2); color: #34c759; }
+</style>
+</head>
+<body>
+  <h1>✨ 3D 圣诞树合集 ✨</h1>
+  <p class="desc">点击卡片进入对应版本 · 可拖拽旋转 / 滚轮缩放</p>
+  <div class="cards">
+    <a class="card" href="christmas_tree_gpu.html">
+      <div class="icon">🎇</div>
+      <h2>GPU 粒子版</h2>
+      <span>Three.js 上万粒子 · 发光流光 · 动态雪花</span>
+      <div class="badge">推荐 · 最华丽</div>
+    </a>
+    <a class="card" href="christmas_tree_particles.html">
+      <div class="icon">🎄</div>
+      <h2>Plotly 粒子版</h2>
+      <span>Python 生成 · 粒子云 · 螺旋彩灯</span>
+    </a>
+    <a class="card" href="christmas_tree_3d.html">
+      <div class="icon">🎅</div>
+      <h2>实心圆锥版</h2>
+      <span>分层树冠 · 彩球挂件 · 礼物盒</span>
+    </a>
+  </div>
+</body>
+</html>
