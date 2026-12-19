@@ -39,13 +39,9 @@
 </div>
 <div class="sub">拖拽旋转 · 滚轮缩放 · 上万 GPU 粒子实时渲染</div>
 
-<script type="importmap">
-{ "imports": { "three": "./lib/three.module.js" } }
-</script>
+<script src="./lib/three.min.js"></script>
 
-<script type="module">
-import * as THREE from 'three';
-
+<script>
 // ---------- 基础场景 ----------
 const container = document.getElementById('app');
 const scene = new THREE.Scene();

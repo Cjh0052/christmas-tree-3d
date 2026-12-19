@@ -7,6 +7,7 @@ venv/
 # 本地服务器/临时
 *.log
 hosts-write.log
+resolv.mjs
 
 # 系统
 Thumbs.db
