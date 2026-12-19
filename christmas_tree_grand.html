@@ -81,6 +81,18 @@
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 0 14px rgba(201,162,75,.55)); }
   #blessing .sub { margin-top: 6px; font-size: 13px; letter-spacing: 3px; color: rgba(232,217,168,.8); }
+
+  /* ---------- 左侧粉丝祝福艺术字 ---------- */
+  #fanBless { position: absolute; left: 3%; top: 23%; width: 33%; z-index: 9; pointer-events: none;
+    font-family: "STKaiti", "KaiTi", serif; opacity: 0; transition: opacity 1.2s ease;
+    animation: fanFloat 5.5s ease-in-out infinite; }
+  #fanBless.show { opacity: 1; }
+  #fanBless .fan-name { font-size: 13px; letter-spacing: 5px; color: rgba(232,217,168,.78); margin-bottom: 12px; }
+  #fanBless .fan-text { font-size: 16px; line-height: 2.05; letter-spacing: 2px;
+    background: linear-gradient(160deg,#f6e2a8,#e8b85a,#f6e2a8,#d89adf,#f6e2a8);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 10px rgba(232,184,90,.4)); }
+  @keyframes fanFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 </style>
 <!-- UMD 全局构建：file:// 双击直开，不走 ES module -->
 <script src="./lib/three.min.js"></script>
@@ -94,6 +106,10 @@
     <button id="btnReborn">✦ 重新聚合</button>
   </div>
   <div class="pet-tag" id="petTag">🐾 护法 · 鼠 × 螃蟹</div>
+  <div id="fanBless">
+    <div class="fan-name" id="fanName">致 王俊凯</div>
+    <div class="fan-text" id="fanText"></div>
+  </div>
   <div id="blessing">
     <div class="big">🎄 圣诞快乐 · 愿你所愿皆成真 ✨</div>
     <div class="sub" id="blessSub">星光不负赶路人 · 岁岁安康</div>
@@ -121,85 +137,85 @@
 <script>
 /* ===================== 明星图片数据 ===================== */
 const GALLERY = [
-  { name: "王俊凯", bless: "愿你星光坦荡，岁岁欢愉", imgs: [
+  { name: "王俊凯", bless: "愿你星光坦荡，岁岁欢愉", fan: "从青涩少年走到万丈星光，我们一直都在；愿你眼底有山海，步步皆生光。", imgs: [
     "https://aka.doubaocdn.com/l/2Wy2OMBHXq",
     "https://aka.doubaocdn.com/l/bbQNxVGx2C",
     "https://aka.doubaocdn.com/l/MF22ai985w",
     "https://aka.doubaocdn.com/l/aAcfViyskP",
     "https://aka.doubaocdn.com/l/Vqaoxjolgo" ]},
-  { name: "王一博", bless: "愿你热忱不减，追风逐月", imgs: [
+  { name: "王一博", bless: "愿你热忱不减，追风逐月", fan: "追风赶月莫停留，你做自己就很好；山海辽阔，我们陪你一一走过。", imgs: [
     "https://aka.doubaocdn.com/l/O1JZ4bVv28",
     "https://aka.doubaocdn.com/l/deLajrOqbF",
     "https://aka.doubaocdn.com/l/UAkS52z4Fs",
     "https://aka.doubaocdn.com/l/SUJugGXOpE",
     "https://aka.doubaocdn.com/l/nhPoZ4tpPW" ]},
-  { name: "刘浩存", bless: "愿你眉眼如初，温柔如初", imgs: [
+  { name: "刘浩存", bless: "愿你眉眼如初，温柔如初", fan: "愿你眉眼永远清澈，温柔里带着锋芒；每一步成长，我们都看在眼里。", imgs: [
     "https://aka.doubaocdn.com/l/s6zcXJV98U",
     "https://aka.doubaocdn.com/l/nVmOKd2acH",
     "https://aka.doubaocdn.com/l/9jRshj4U33",
     "https://aka.doubaocdn.com/l/lOBtsqVoao",
     "https://aka.doubaocdn.com/l/MMlUb2lPpP" ]},
-  { name: "陈都灵", bless: "愿你清雅自持，岁月生香", imgs: [
+  { name: "陈都灵", bless: "愿你清雅自持，岁月生香", fan: "清雅自持，岁月生香；愿你被世界温柔以待，所念皆得偿。", imgs: [
     "https://aka.doubaocdn.com/l/dVQOrwQk4G",
     "https://aka.doubaocdn.com/l/0GKxqp4bOU",
     "https://aka.doubaocdn.com/l/xetUkHjOTz",
     "https://aka.doubaocdn.com/l/WqCQPfcnUp",
     "https://aka.doubaocdn.com/l/Uv0BIirMfG" ]},
-  { name: "程潇", bless: "愿你灵动夺目，所行皆坦", imgs: [
+  { name: "程潇", bless: "愿你灵动夺目，所行皆坦", fan: "台上灵动夺目，台下也愿你松弛自在；所行之路，繁花满径皆坦途。", imgs: [
     "https://aka.doubaocdn.com/l/9N4tKCVlwY",
     "https://aka.doubaocdn.com/l/F2EVVpqFy5",
     "https://aka.doubaocdn.com/l/CG1IVrXZFf",
     "https://aka.doubaocdn.com/l/Lfev390VgN",
     "https://aka.doubaocdn.com/l/wViqyskjHP" ]},
-  { name: "田曦薇", bless: "愿你明朗鲜活，四季皆甜", imgs: [
+  { name: "田曦薇", bless: "愿你明朗鲜活，四季皆甜", fan: "明朗鲜活，四季皆甜；愿你永远保有这份热忱与可爱，我们一直都在。", imgs: [
     "https://aka.doubaocdn.com/l/JcyPzru1sE",
     "https://aka.doubaocdn.com/l/Byx4cxhEXx",
     "https://aka.doubaocdn.com/l/qTHGTM5WPJ",
     "https://aka.doubaocdn.com/l/kYRbOhgpjV",
     "https://aka.doubaocdn.com/l/aWBN502DyB" ]},
-  { name: "张婧仪", bless: "愿你自在如风，繁花满径", imgs: [
+  { name: "张婧仪", bless: "愿你自在如风，繁花满径", fan: "自在如风，繁花满径；愿你笑起来的样子，被岁月好好收藏。", imgs: [
     "https://aka.doubaocdn.com/l/MVh0WYNO9y",
     "https://aka.doubaocdn.com/l/61voVq1XUk",
     "https://aka.doubaocdn.com/l/fpyfPmMWZg",
     "https://aka.doubaocdn.com/l/sil3ZTa96O",
     "https://aka.doubaocdn.com/l/DzwqwppG0g" ]},
-  { name: "李一桐", bless: "愿你眼底有光，心藏暖意", imgs: [
+  { name: "李一桐", bless: "愿你眼底有光，心藏暖意", fan: "眼底有光，心藏暖意；踏实走过的每一步都作数，我们为你骄傲。", imgs: [
     "https://aka.doubaocdn.com/l/Stt9bw9eOI",
     "https://aka.doubaocdn.com/l/Hqloo8kChN",
     "https://aka.doubaocdn.com/l/iu9Awjsqgj",
     "https://aka.doubaocdn.com/l/KU4gRSe7DC",
     "https://aka.doubaocdn.com/l/6MZDhSmzQH" ]},
-  { name: "王楚然", bless: "愿你清澈自在，如云舒卷", imgs: [
+  { name: "王楚然", bless: "愿你清澈自在，如云舒卷", fan: "清澈自在，如云舒卷；愿你不慌不忙，活成自己喜欢的模样。", imgs: [
     "https://aka.doubaocdn.com/l/t6iRFq2Wpz",
     "https://aka.doubaocdn.com/l/CKOoGAYg3q",
     "https://aka.doubaocdn.com/l/gisonVvrU3",
     "https://aka.doubaocdn.com/l/4Ne2lHXKfr",
     "https://aka.doubaocdn.com/l/KCDQXjlEio" ]},
-  { name: "赵今麦", bless: "愿你初心明亮，前程似锦", imgs: [
+  { name: "赵今麦", bless: "愿你初心明亮，前程似锦", fan: "初心明亮，前程似锦；年少的努力终会开花，我们等你更大的舞台。", imgs: [
     "https://aka.doubaocdn.com/l/TMMyn5Tt8a",
     "https://aka.doubaocdn.com/l/QOLHFP5DVZ",
     "https://aka.doubaocdn.com/l/4iUTs4tvgH",
     "https://aka.doubaocdn.com/l/OMGl64iiXw",
     "https://aka.doubaocdn.com/l/IvmR71pijt" ]},
-  { name: "孙千", bless: "愿你从容舒展，光彩自成", imgs: [
+  { name: "孙千", bless: "愿你从容舒展，光彩自成", fan: "从容舒展，光彩自成；不必迎合谁，你本来的样子就很动人。", imgs: [
     "https://aka.doubaocdn.com/l/5OAUlV2p9v",
     "https://aka.doubaocdn.com/l/icD6bTLu2i",
     "https://aka.doubaocdn.com/l/zKk95iX1lk",
     "https://aka.doubaocdn.com/l/oPVLqI6LDC",
     "https://aka.doubaocdn.com/l/7aASCqilsV" ]},
-  { name: "宋雨琦", bless: "愿你率性耀眼，自在发光", imgs: [
+  { name: "宋雨琦", bless: "愿你率性耀眼，自在发光", fan: "率性耀眼，自在发光；做最真实的自己，我们为你欢呼到底。", imgs: [
     "https://aka.doubaocdn.com/l/Y7eSFVZgf6",
     "https://aka.doubaocdn.com/l/iuZvr2R9UZ",
     "https://aka.doubaocdn.com/l/CTVDBxH7m0",
     "https://aka.doubaocdn.com/l/Hx8BHCfzV1",
     "https://aka.doubaocdn.com/l/DGxHTSL8o2" ]},
-  { name: "赵露思", bless: "愿你笑口常开，好运常伴", imgs: [
+  { name: "赵露思", bless: "愿你笑口常开，好运常伴", fan: "笑口常开，好运常伴；愿你每次出场都被偏爱，日子红火又舒心。", imgs: [
     "https://aka.doubaocdn.com/l/GVeLURUw93",
     "https://aka.doubaocdn.com/l/jvvi2YqTcA",
     "https://aka.doubaocdn.com/l/x5bGwVsSrA",
     "https://aka.doubaocdn.com/l/e6OBZaXkUf",
     "https://aka.doubaocdn.com/l/AFnVX9Ap0U" ]},
-  { name: "虞书欣", bless: "愿你被爱簇拥，星河如愿", imgs: [
+  { name: "虞书欣", bless: "愿你被爱簇拥，星河如愿", fan: "被爱簇拥，星河如愿；愿你想做的都实现，身后永远有我们。", imgs: [
     "https://aka.doubaocdn.com/l/UWzyC08nFL",
     "https://aka.doubaocdn.com/l/a0Vix3YAWR",
     "https://aka.doubaocdn.com/l/rIstURGLWY",
@@ -226,7 +242,12 @@ GALLERY.forEach((g, gi) => {
   b.onclick = () => { curGroup = gi; bigIdx = 0; applyGroup(curGroup); showBig(); restartAuto(); };
   tabs.appendChild(b);
 });
-function syncBless() { document.getElementById('blessSub').textContent = GALLERY[curGroup].bless; }
+function syncBless() {
+  const g = GALLERY[curGroup];
+  document.getElementById('blessSub').textContent = g.bless;
+  document.getElementById('fanName').textContent = `致 ${g.name}`;
+  document.getElementById('fanText').textContent = g.fan;
+}
 function renderTabs() { [...tabs.children].forEach((b, i) => b.classList.toggle('active', i === curGroup)); }
 function renderThumbs() {
   thumbs.innerHTML = '';
@@ -785,7 +806,7 @@ const petSphere = new THREE.SphereGeometry(1, 22, 16);
 const petCone = new THREE.ConeGeometry(1, 1, 12);
 const petCyl = new THREE.CylinderGeometry(1, 1, 1, 10);
 function petMat(color) {
-  return new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.1, emissive: color, emissiveIntensity: 0.22, transparent: true, opacity: 0 });
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.05, emissive: color, emissiveIntensity: 0.16, transparent: true, opacity: 0 });
 }
 function pmk(parent, geo, color, x, y, z, sx, sy, sz) {
   const m = new THREE.Mesh(geo, petMat(color));
@@ -802,32 +823,34 @@ function setPetOpacity(obj, op) {
 }
 
 function buildQuad(a, g) {
-  pmk(g, petSphere, a.body, 0, 0.42, 0, 0.34, 0.34, 0.28);
-  pmk(g, petSphere, a.body, 0, 1.0, 0.05, 0.4, 0.38, 0.36);
-  pmk(g, petSphere, a.belly, 0, 0.42, 0.2, 0.22, 0.24, 0.14);
-  [[-0.2, 0.12, 0.16], [0.2, 0.12, 0.16], [-0.2, 0.12, -0.16], [0.2, 0.12, -0.16]].forEach(pt =>
-    pmk(g, petSphere, a.body, pt[0], pt[1], pt[2], 0.13, 0.12, 0.13));
-  if (a.ear === "round") { pmk(g, petSphere, a.body, -0.27, 1.38, 0, 0.17, 0.19, 0.14); pmk(g, petSphere, a.body, 0.27, 1.38, 0, 0.17, 0.19, 0.14); }
-  else if (a.ear === "long") { pmk(g, petSphere, a.body, -0.15, 1.58, 0, 0.1, 0.32, 0.09); pmk(g, petSphere, a.body, 0.15, 1.58, 0, 0.1, 0.32, 0.09); }
-  else if (a.ear === "flat") { pmk(g, petSphere, a.body, -0.31, 1.24, 0, 0.21, 0.12, 0.14); pmk(g, petSphere, a.body, 0.31, 1.24, 0, 0.21, 0.12, 0.14); }
-  else if (a.ear === "tri") { pmk(g, petCone, a.body, -0.24, 1.4, 0, 0.11, 0.2, 0.09); pmk(g, petCone, a.body, 0.24, 1.4, 0, 0.11, 0.2, 0.09); }
-  else if (a.ear === "horn") { pmk(g, petCone, 0xe8d8a8, -0.23, 1.42, 0, 0.08, 0.22, 0.08); pmk(g, petCone, 0xe8d8a8, 0.23, 1.42, 0, 0.08, 0.22, 0.08); }
-  if (a.tail === "thin") { pmk(g, petSphere, a.body, 0, 0.45, -0.4, 0.06, 0.3, 0.06); }
-  else if (a.tail === "long") { pmk(g, petSphere, a.body, 0, 0.72, -0.42, 0.06, 0.44, 0.06); }
-  else if (a.tail === "bush") { pmk(g, petSphere, a.belly, 0, 0.4, -0.38, 0.18, 0.18, 0.18); }
-  if (a.snout === "round") { pmk(g, petSphere, a.belly, 0, 0.94, 0.34, 0.15, 0.12, 0.13); }
-  else if (a.snout === "wide") { pmk(g, petSphere, a.belly, 0, 0.92, 0.34, 0.22, 0.13, 0.14); }
-  else if (a.snout === "long") { pmk(g, petSphere, a.belly, 0, 0.92, 0.36, 0.12, 0.17, 0.2); }
-  else if (a.snout === "pig") { pmk(g, petSphere, 0xd88a92, 0, 0.95, 0.34, 0.16, 0.11, 0.13); }
-  else if (a.snout === "horn") { pmk(g, petSphere, a.belly, 0, 0.94, 0.34, 0.14, 0.13, 0.14); }
-  petEyes(g, 1.06, 0.33, 0.15, 0.075);
+  // 躯干（自然拉长）+ 头（比例收敛）+ 腹片
+  pmk(g, petSphere, a.body, 0, 0.45, 0, 0.38, 0.3, 0.3);
+  pmk(g, petSphere, a.body, 0, 0.98, 0.08, 0.32, 0.3, 0.28);
+  pmk(g, petSphere, a.belly, 0, 0.45, 0.22, 0.22, 0.24, 0.14);
+  // 四肢：细圆柱站立
+  [[-0.2, 0.14, 0.16], [0.2, 0.14, 0.16], [-0.2, 0.14, -0.16], [0.2, 0.14, -0.16]].forEach(pt =>
+    pmk(g, petCyl, a.body, pt[0], pt[1], pt[2], 0.07, 0.28, 0.07));
+  if (a.ear === "round") { pmk(g, petSphere, a.body, -0.24, 1.3, 0, 0.15, 0.17, 0.12); pmk(g, petSphere, a.body, 0.24, 1.3, 0, 0.15, 0.17, 0.12); }
+  else if (a.ear === "long") { pmk(g, petSphere, a.body, -0.14, 1.48, 0, 0.09, 0.3, 0.08); pmk(g, petSphere, a.body, 0.14, 1.48, 0, 0.09, 0.3, 0.08); }
+  else if (a.ear === "flat") { pmk(g, petSphere, a.body, -0.29, 1.18, 0, 0.19, 0.11, 0.12); pmk(g, petSphere, a.body, 0.29, 1.18, 0, 0.19, 0.11, 0.12); }
+  else if (a.ear === "tri") { pmk(g, petCone, a.body, -0.22, 1.32, 0, 0.1, 0.19, 0.08); pmk(g, petCone, a.body, 0.22, 1.32, 0, 0.1, 0.19, 0.08); }
+  else if (a.ear === "horn") { pmk(g, petCone, 0xe8d8a8, -0.21, 1.34, 0, 0.07, 0.2, 0.07); pmk(g, petCone, 0xe8d8a8, 0.21, 1.34, 0, 0.07, 0.2, 0.07); }
+  if (a.tail === "thin") { pmk(g, petSphere, a.body, 0, 0.5, -0.4, 0.05, 0.28, 0.05); }
+  else if (a.tail === "long") { pmk(g, petSphere, a.body, 0, 0.7, -0.42, 0.05, 0.42, 0.05); }
+  else if (a.tail === "bush") { pmk(g, petSphere, a.belly, 0, 0.42, -0.38, 0.17, 0.17, 0.17); }
+  if (a.snout === "round") { pmk(g, petSphere, a.belly, 0, 0.92, 0.34, 0.13, 0.11, 0.12); }
+  else if (a.snout === "wide") { pmk(g, petSphere, a.belly, 0, 0.9, 0.34, 0.2, 0.12, 0.13); }
+  else if (a.snout === "long") { pmk(g, petSphere, a.belly, 0, 0.9, 0.37, 0.11, 0.16, 0.2); }
+  else if (a.snout === "pig") { pmk(g, petSphere, 0xd88a92, 0, 0.93, 0.34, 0.15, 0.1, 0.12); }
+  else if (a.snout === "horn") { pmk(g, petSphere, a.belly, 0, 0.92, 0.34, 0.13, 0.12, 0.13); }
+  petEyes(g, 1.0, 0.32, 0.13, 0.07);
   if (a.extra === "panda") {
-    pmk(g, petSphere, 0x1c1c1c, -0.27, 1.38, 0, 0.15, 0.17, 0.12); pmk(g, petSphere, 0x1c1c1c, 0.27, 1.38, 0, 0.15, 0.17, 0.12);
-    pmk(g, petSphere, 0x1c1c1c, -0.18, 1.06, 0.36, 0.09, 0.11, 0.05); pmk(g, petSphere, 0x1c1c1c, 0.18, 1.06, 0.36, 0.09, 0.11, 0.05);
+    pmk(g, petSphere, 0x1c1c1c, -0.24, 1.3, 0, 0.13, 0.15, 0.1); pmk(g, petSphere, 0x1c1c1c, 0.24, 1.3, 0, 0.13, 0.15, 0.1);
+    pmk(g, petSphere, 0x1c1c1c, -0.16, 1.0, 0.35, 0.08, 0.1, 0.05); pmk(g, petSphere, 0x1c1c1c, 0.16, 1.0, 0.35, 0.08, 0.1, 0.05);
   } else if (a.extra === "antler") {
-    pmk(g, petCone, 0xd8b878, -0.22, 1.5, 0, 0.06, 0.2, 0.06); pmk(g, petCone, 0xd8b878, 0.22, 1.5, 0, 0.06, 0.2, 0.06);
+    pmk(g, petCone, 0xd8b878, -0.2, 1.44, 0, 0.05, 0.18, 0.05); pmk(g, petCone, 0xd8b878, 0.2, 1.44, 0, 0.05, 0.18, 0.05);
   } else if (a.extra === "spike") {
-    for (let i = -2; i <= 2; i++) pmk(g, petCone, 0x6a4a2a, i * 0.12, 0.78, -0.05, 0.06, 0.14, 0.06);
+    for (let i = -2; i <= 2; i++) pmk(g, petCone, 0x6a4a2a, i * 0.12, 0.74, -0.05, 0.05, 0.13, 0.05);
   }
 }
 
@@ -1100,6 +1123,7 @@ function animate() {
   themeBind.forEach(b => b.color.lerp(b.target, 0.05));
   bgDust.rotation.y += dt * 0.012;
   document.getElementById('blessing').classList.toggle('show', mt >= 1);
+  document.getElementById('fanBless').classList.toggle('show', mt >= 1);
 
   if (autoRotate) targetRot += dt * 0.18;
   rotY += (targetRot - rotY) * 0.08; dist += (targetDist - dist) * 0.08;
