@@ -8,13 +8,13 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #050608; color: #e8d9a8;
     font-family: "Microsoft YaHei", serif; }
-  body { display: flex; flex-direction: column; }
+  body { display: flex; flex-direction: row; }
 
-  /* ---------- 3D 区 ---------- */
-  #app { position: relative; flex: 1 1 62%; min-height: 0; }
+  /* ---------- 3D 区（左） ---------- */
+  #app { position: relative; flex: 1 1 58%; min-width: 0; }
   #app canvas { display: block; }
   .title { position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
-    color: #c9b47a; font-size: 22px; letter-spacing: 6px; white-space: nowrap; pointer-events: none;
+    color: #c9b47a; font-size: clamp(14px, 2.2vw, 21px); letter-spacing: 3px; white-space: nowrap; pointer-events: none;
     text-shadow: 0 0 16px rgba(201,180,122,.55); }
   .hud { position: absolute; left: 20px; top: 58px; color: rgba(201,180,122,.65);
     font: 12px/1.9 Consolas, monospace; }
@@ -23,85 +23,66 @@
   .panel button { background: rgba(201,180,122,.08); border: 1px solid rgba(201,180,122,.28);
     color: #c9b47a; padding: 9px 16px; border-radius: 18px; cursor: pointer; font-size: 13px; }
   .panel button:hover { background: rgba(201,180,122,.18); }
+  .pet-tag { position: absolute; right: 26px; bottom: 120px; color: rgba(232,217,168,.85);
+    font-size: 13px; letter-spacing: 3px; pointer-events: none; text-shadow: 0 0 10px rgba(0,0,0,.8); }
 
-  /* ---------- 画廊 ---------- */
-  #gallery { flex: 1 1 38%; min-height: 0; background: linear-gradient(180deg,#0b0d14,#060709);
-    border-top: 1px solid rgba(201,180,122,.2); display: flex; flex-direction: column; }
-  .gal-head { display: flex; align-items: center; gap: 12px; padding: 12px 20px 8px; }
-  .gal-head h2 { font-size: 15px; letter-spacing: 3px; color: #c9b47a; white-space: nowrap; }
+  /* ---------- 画廊（右，内嵌大图，不遮树） ---------- */
+  #gallery { flex: 0 0 42%; width: 42%; min-height: 0; background: linear-gradient(180deg,#0b0d14,#060709);
+    border-left: 1px solid rgba(201,180,122,.2); display: flex; flex-direction: column; }
+  .gal-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px 8px; }
+  .gal-head h2 { font-size: 14px; letter-spacing: 2px; color: #c9b47a; white-space: nowrap; }
   .tabs { flex: 1; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
   .tabs::-webkit-scrollbar { display: none; }
   .tabs button { flex: 0 0 auto; background: rgba(255,255,255,.05); border: 1px solid rgba(201,180,122,.25);
-    color: rgba(232,217,168,.8); padding: 7px 16px; border-radius: 16px; cursor: pointer; font-size: 13px; }
+    color: rgba(232,217,168,.8); padding: 6px 14px; border-radius: 16px; cursor: pointer; font-size: 12px; }
   .tabs button.active { background: rgba(201,180,122,.22); color: #fff; border-color: #c9b47a; }
   .auto-btn { flex: 0 0 auto; background: rgba(122,92,255,.12); border: 1px solid rgba(122,92,255,.4);
-    color: #c9b8ff; padding: 7px 16px; border-radius: 16px; cursor: pointer; font-size: 13px; }
+    color: #c9b8ff; padding: 6px 14px; border-radius: 16px; cursor: pointer; font-size: 12px; }
   .auto-btn.on { background: rgba(122,92,255,.28); color: #fff; }
-  .gal-grid { flex: 1; overflow-y: auto; padding: 10px 20px 18px; display: grid;
-    grid-template-columns: repeat(5, 1fr); gap: 12px; }
-  .gal-card { position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 3/4;
-    background: linear-gradient(135deg,#1a1d28,#0e1016); border: 1px solid rgba(201,180,122,.18);
-    cursor: pointer; transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s, border-color .3s; }
-  .gal-card img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s, filter .5s; }
-  .gal-card .tag { position: absolute; left: 8px; bottom: 8px; font-size: 11px; color: #fff;
-    background: rgba(0,0,0,.55); padding: 3px 10px; border-radius: 10px; letter-spacing: 1px; }
-  .gal-card .corner { position: absolute; top: 8px; right: 9px; font-size: 14px; color: #fff;
-    text-shadow: 0 0 8px rgba(0,0,0,.8); }
-  /* 五套差异化卡片：边框色 / 滤镜 / 角标 / 悬停动效 */
-  .gal-card.c0 { border-color: rgba(201,162,75,.55); }
-  .gal-card.c0:hover { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 0 10px 30px rgba(201,162,75,.35); }
-  .gal-card.c0 img { filter: saturate(1.05) contrast(1.05); }
-  .gal-card.c1 { border-color: rgba(216,58,74,.55); }
-  .gal-card.c1:hover { transform: translateY(-6px) scale(1.04); box-shadow: 0 10px 30px rgba(216,58,74,.35); }
-  .gal-card.c1 img { filter: sepia(.12) saturate(1.1); }
-  .gal-card.c2 { border-color: rgba(122,92,255,.6); }
-  .gal-card.c2:hover { transform: translateY(-6px) rotate(1.5deg); box-shadow: 0 10px 30px rgba(122,92,255,.4); }
-  .gal-card.c2 img { filter: hue-rotate(-8deg) brightness(1.02); }
-  .gal-card.c3 { border-color: rgba(63,182,168,.55); }
-  .gal-card.c3:hover { transform: translateY(-6px) scale(1.05); box-shadow: 0 10px 30px rgba(63,182,168,.35); }
-  .gal-card.c3 img { filter: grayscale(.15) contrast(1.08); }
-  .gal-card.c4 { border-color: rgba(216,90,138,.55); }
-  .gal-card.c4:hover { transform: translateY(-6px) skewX(-2deg); box-shadow: 0 10px 30px rgba(216,90,138,.35); }
-  .gal-card.c4 img { filter: saturate(1.12) brightness(1.04); }
-  .gal-card:hover img { transform: scale(1.08); }
-  .gal-grid::-webkit-scrollbar { height: 6px; width: 6px; }
-  .gal-grid::-webkit-scrollbar-thumb { background: rgba(201,180,122,.3); border-radius: 3px; }
 
-  /* ---------- 灯箱 ---------- */
-  #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.88); display: none; z-index: 50;
-    align-items: center; justify-content: center; gap: 18px; }
-  #lightbox.open { display: flex; }
-  #lightbox img { max-height: 80vh; max-width: 70vw; border-radius: 14px; box-shadow: 0 0 40px rgba(201,180,122,.22);
-    animation: lbIn .45s cubic-bezier(.2,.8,.2,1); }
-  @keyframes lbIn { from { opacity: 0; transform: scale(.92) translateY(14px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-  #lightbox .nav { color: #c9b47a; font-size: 30px; cursor: pointer; background: rgba(255,255,255,.06);
-    border: 1px solid rgba(201,180,122,.3); border-radius: 50%; width: 48px; height: 48px; }
-  #lightbox .close { position: absolute; top: 22px; right: 26px; color: #c9b47a; font-size: 26px; cursor: pointer; }
-  #lb-caption { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); color: rgba(232,217,168,.85); font-size: 13px; letter-spacing: 2px; }
-  #lb-progress { position: absolute; bottom: 0; left: 0; height: 3px; background: linear-gradient(90deg,#c9a24b,#7a5cff);
-    width: 0%; transition: width .2s linear; }
-  #lb-dots { position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); display: flex; gap: 7px; }
-  #lb-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.25); }
-  #lb-dots i.on { background: #c9a24b; box-shadow: 0 0 8px #c9a24b; }
+  /* 大图舞台 */
+  .big-stage { flex: 1; position: relative; margin: 8px 16px 0; border-radius: 18px; overflow: hidden;
+    background: linear-gradient(135deg,#161822,#0c0e14); border: 1px solid rgba(201,180,122,.2);
+    min-height: 0; }
+  #bigImg { width: 100%; height: 100%; object-fit: cover; display: block;
+    animation: bigIn .5s cubic-bezier(.2,.8,.2,1); }
+  @keyframes bigIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+  #bigBless { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+    font-family: "STKaiti", "KaiTi", serif; font-size: 15px; letter-spacing: 1px; white-space: normal;
+    max-width: 88%; text-align: center;
+    background: linear-gradient(90deg,#ffe9b0,#e8b85a,#ffe9b0,#d89adf,#ffe9b0);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 10px rgba(232,184,90,.55)); pointer-events: none; }
+  #bigCaption { position: absolute; top: 12px; left: 14px; font-size: 12px; letter-spacing: 2px;
+    color: rgba(255,255,255,.85); background: rgba(0,0,0,.45); padding: 5px 12px; border-radius: 12px; }
+  #bigDots { position: absolute; top: 12px; right: 14px; display: flex; gap: 6px; }
+  #bigDots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.25); }
+  #bigDots i.on { background: #c9a24b; box-shadow: 0 0 8px #c9a24b; }
+  #big-prog { position: absolute; bottom: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg,#c9a24b,#7a5cff); }
+  .big-nav { position: absolute; top: 50%; transform: translateY(-50%); color: #c9b47a; font-size: 26px;
+    cursor: pointer; background: rgba(255,255,255,.08); border: 1px solid rgba(201,180,122,.3);
+    border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+  #bigPrev { left: 10px; } #bigNext { right: 10px; }
+
+  /* 底部缩略 */
+  .thumbs { display: flex; gap: 10px; padding: 12px 16px 16px; overflow-x: auto; scrollbar-width: none; }
+  .thumbs::-webkit-scrollbar { display: none; }
+  .thumb { flex: 0 0 64px; height: 84px; border-radius: 10px; overflow: hidden; cursor: pointer;
+    border: 1px solid rgba(201,180,122,.2); opacity: .55; transition: opacity .25s, transform .25s, border-color .25s; }
+  .thumb.on { opacity: 1; border-color: #c9a24b; transform: translateY(-3px); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
 
   /* ---------- 主祝福语艺术字 ---------- */
   #blessing { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(16px);
     z-index: 10; pointer-events: none; text-align: center; opacity: 0; transition: opacity 1.2s ease, transform 1.2s ease;
     font-family: "STKaiti", "KaiTi", "Microsoft YaHei", serif; }
   #blessing.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  #blessing .big { font-size: 21px; letter-spacing: 3px; font-weight: 700; white-space: nowrap;
+  #blessing .big { font-size: 20px; letter-spacing: 3px; font-weight: 700; white-space: nowrap;
     background: linear-gradient(90deg,#f6e2a8,#c9a24b,#f6e2a8,#9a7bff,#f6e2a8);
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 0 14px rgba(201,162,75,.55)); }
   #blessing .sub { margin-top: 6px; font-size: 13px; letter-spacing: 3px; color: rgba(232,217,168,.8); }
-
-  /* ---------- 灯箱祝福语艺术字 ---------- */
-  #lb-bless { position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%);
-    font-family: "STKaiti", "KaiTi", serif; font-size: 20px; letter-spacing: 3px; white-space: nowrap;
-    background: linear-gradient(90deg,#ffe9b0,#e8b85a,#ffe9b0,#d89adf,#ffe9b0);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 10px rgba(232,184,90,.5)); animation: lbBlessIn .5s ease; }
-  @keyframes lbBlessIn { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
 </style>
 <!-- UMD 全局构建：file:// 双击直开，不走 ES module -->
 <script src="./lib/three.min.js"></script>
@@ -115,6 +96,7 @@
     <button id="btnRotate">⏸ 暂停旋转</button>
     <button id="btnReborn">✦ 重新聚合</button>
   </div>
+  <div class="pet-tag" id="petTag">🐾 萌宠 · 鼠</div>
   <div id="blessing">
     <div class="big">🎄 圣诞快乐 · 愿你所愿皆成真 ✨</div>
     <div class="sub" id="blessSub">星光不负赶路人 · 岁岁安康</div>
@@ -123,22 +105,20 @@
 
 <div id="gallery">
   <div class="gal-head">
-    <h2>🎁 星光人物展示</h2>
+    <h2>🎁 星光人物</h2>
     <div class="tabs" id="tabs"></div>
-    <button class="auto-btn on" id="btnAuto">▶ 自动轮播:开</button>
+    <button class="auto-btn on" id="btnAuto">▶ 自动:开</button>
   </div>
-  <div class="gal-grid" id="grid"></div>
-</div>
-
-<div id="lightbox">
-  <span class="close" id="lbClose">✕</span>
-  <button class="nav" id="lbPrev">‹</button>
-  <img id="lbImg" alt="">
-  <button class="nav" id="lbNext">›</button>
-  <div id="lbDots"></div>
-  <div id="lb-bless"></div>
-  <div id="lbCaption"></div>
-  <div id="lb-progress"></div>
+  <div class="big-stage">
+    <img id="bigImg" alt="">
+    <div id="bigCaption"></div>
+    <div id="bigDots"></div>
+    <button class="big-nav" id="bigPrev">‹</button>
+    <button class="big-nav" id="bigNext">›</button>
+    <div id="bigBless"></div>
+    <div id="big-prog"></div>
+  </div>
+  <div class="thumbs" id="thumbs"></div>
 </div>
 
 <script>
@@ -230,92 +210,70 @@ const GALLERY = [
     "https://aka.doubaocdn.com/l/6hAqU8JdME" ]}
 ];
 
-/* ---------- 画廊 ---------- */
+/* ===================== 画廊：内嵌大图全自动轮播 ===================== */
 const tabs = document.getElementById('tabs');
-const grid = document.getElementById('grid');
-const lbDots = document.getElementById('lbDots');
-let curGroup = 0;
-let lbList = [], lbIdx = 0;
+const thumbs = document.getElementById('thumbs');
+const bigImg = document.getElementById('bigImg');
+const bigBless = document.getElementById('bigBless');
+const bigCaption = document.getElementById('bigCaption');
+const bigDots = document.getElementById('bigDots');
+let curGroup = 0, bigIdx = 0;
 let autoPlay = true;
 let lbTimer = null, lbProg = null;
-const CORNERS = ['❀', '✦', '❂', '✧', '❖'];
 const SLIDE_MS = 3200;
 
 GALLERY.forEach((g, gi) => {
   const b = document.createElement('button');
   b.textContent = g.name;
   if (gi === 0) b.classList.add('active');
-  b.onclick = () => { curGroup = gi; renderTabs(); renderGrid(); applyTheme(curGroup); syncBless(); };
+  b.onclick = () => { curGroup = gi; bigIdx = 0; applyGroup(curGroup); showBig(); restartAuto(); };
   tabs.appendChild(b);
 });
-function syncBless() {
-  const g = GALLERY[curGroup];
-  document.getElementById('blessSub').textContent = g.bless;
-}
+function syncBless() { document.getElementById('blessSub').textContent = GALLERY[curGroup].bless; }
 function renderTabs() { [...tabs.children].forEach((b, i) => b.classList.toggle('active', i === curGroup)); }
-function renderGrid() {
-  grid.innerHTML = '';
+function renderThumbs() {
+  thumbs.innerHTML = '';
   const g = GALLERY[curGroup];
   g.imgs.forEach((src, i) => {
-    const card = document.createElement('div'); card.className = `gal-card c${i % 5}`;
-    const img = document.createElement('img');
-    img.src = src; img.alt = `${g.name} ${i + 1}`;
-    img.onerror = () => { img.style.background = 'linear-gradient(135deg,#2a2f3d,#14161d)'; };
-    const corner = document.createElement('span'); corner.className = 'corner'; corner.textContent = CORNERS[i % 5];
-    const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = `${g.name} · ${i + 1}`;
-    card.appendChild(img); card.appendChild(corner); card.appendChild(tag);
-    card.onclick = () => openLightbox(g.imgs, i, g.name);
-    grid.appendChild(card);
+    const t = document.createElement('div'); t.className = 'thumb' + (i === bigIdx ? ' on' : '');
+    const img = document.createElement('img'); img.src = src; img.alt = `${g.name} ${i+1}`;
+    img.onerror = () => { img.style.background = '#222'; };
+    t.appendChild(img);
+    t.onclick = () => { bigIdx = i; showBig(); restartAuto(); };
+    thumbs.appendChild(t);
   });
 }
 function renderDots() {
-  lbDots.innerHTML = '';
-  lbList.forEach((_, i) => { const d = document.createElement('i'); if (i === lbIdx) d.classList.add('on'); lbDots.appendChild(d); });
+  bigDots.innerHTML = '';
+  GALLERY[curGroup].imgs.forEach((_, i) => { const d = document.createElement('i'); if (i === bigIdx) d.classList.add('on'); bigDots.appendChild(d); });
 }
-function showSlide() {
+function showBig() {
   const g = GALLERY[curGroup];
-  document.getElementById('lbImg').src = lbList[lbIdx];
-  document.getElementById('lbCaption').textContent = `${g.name} · ${lbIdx + 1} / ${lbList.length}`;
-  const lb = document.getElementById('lb-bless');
-  lb.style.animation = 'none'; void lb.offsetWidth; lb.style.animation = '';
-  lb.textContent = `✦ ${g.bless} ✦`;
-  syncBless();
-  renderDots();
-  restartProg();
+  bigImg.src = g.imgs[bigIdx];
+  bigImg.style.animation = 'none'; void bigImg.offsetWidth; bigImg.style.animation = '';
+  bigCaption.textContent = `${g.name} · ${bigIdx + 1} / ${g.imgs.length}`;
+  bigBless.textContent = `✦ ${g.bless} ✦`;
+  renderTabs(); renderThumbs(); renderDots();
+  syncBless(); restartProg();
 }
-function openLightbox(list, idx, name) {
-  lbList = list; lbIdx = idx;
-  document.getElementById('lightbox').classList.add('open');
-  applyTheme(curGroup);
-  showSlide();
-  startAuto();
-}
-function closeLightbox() {
-  document.getElementById('lightbox').classList.remove('open');
-  lbDots.innerHTML = '';
-  stopAuto();
-}
-function lbStep(d) {
-  lbIdx += d;
-  if (lbIdx >= lbList.length) {            // 本组播完，自动切下一组
-    curGroup = (curGroup + 1) % GALLERY.length;
-    lbList = GALLERY[curGroup].imgs; lbIdx = 0;
-    renderTabs(); renderGrid(); applyTheme(curGroup);
-  } else if (lbIdx < 0) {                 // 反向到上一组
-    curGroup = (curGroup - 1 + GALLERY.length) % GALLERY.length;
-    lbList = GALLERY[curGroup].imgs; lbIdx = lbList.length - 1;
-    renderTabs(); renderGrid(); applyTheme(curGroup);
+function step(d) {
+  bigIdx += d;
+  if (bigIdx >= GALLERY[curGroup].imgs.length) {
+    curGroup = (curGroup + 1) % GALLERY.length; bigIdx = 0; applyGroup(curGroup);
+  } else if (bigIdx < 0) {
+    curGroup = (curGroup - 1 + GALLERY.length) % GALLERY.length; bigIdx = GALLERY[curGroup].imgs.length - 1; applyGroup(curGroup);
   }
-  showSlide();
+  showBig();
 }
 function startAuto() {
   stopAuto();
   if (!autoPlay) return;
-  lbTimer = setTimeout(() => { lbStep(1); startAuto(); }, SLIDE_MS);
+  lbTimer = setTimeout(() => { step(1); startAuto(); }, SLIDE_MS);
 }
 function stopAuto() { if (lbTimer) { clearTimeout(lbTimer); lbTimer = null; } if (lbProg) { cancelAnimationFrame(lbProg); lbProg = null; } }
+function restartAuto() { startAuto(); }
 function restartProg() {
-  const bar = document.getElementById('lb-progress');
+  const bar = document.getElementById('big-prog');
   if (lbProg) cancelAnimationFrame(lbProg);
   const t0 = performance.now();
   function frame(now) {
@@ -329,21 +287,15 @@ document.getElementById('btnAuto').onclick = () => {
   autoPlay = !autoPlay;
   const btn = document.getElementById('btnAuto');
   btn.classList.toggle('on', autoPlay);
-  btn.textContent = autoPlay ? '▶ 自动轮播:开' : '⏸ 自动轮播:关';
-  if (autoPlay && document.getElementById('lightbox').classList.contains('open')) startAuto(); else stopAuto();
+  btn.textContent = autoPlay ? '▶ 自动:开' : '⏸ 自动:关';
+  if (autoPlay) startAuto(); else stopAuto();
 };
-document.getElementById('lbPrev').onclick = () => { lbStep(-1); startAuto(); };
-document.getElementById('lbNext').onclick = () => { lbStep(1); startAuto(); };
-document.getElementById('lbClose').onclick = closeLightbox;
-document.getElementById('lightbox').onclick = e => { if (e.target.id === 'lightbox') closeLightbox(); };
+document.getElementById('bigPrev').onclick = () => { step(-1); restartAuto(); };
+document.getElementById('bigNext').onclick = () => { step(1); restartAuto(); };
 addEventListener('keydown', e => {
-  if (!document.getElementById('lightbox').classList.contains('open')) return;
-  if (e.key === 'ArrowLeft') { lbStep(-1); startAuto(); }
-  if (e.key === 'ArrowRight') { lbStep(1); startAuto(); }
-  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') { step(-1); restartAuto(); }
+  if (e.key === 'ArrowRight') { step(1); restartAuto(); }
 });
-renderGrid();
-syncBless();
 
 /* ===================== 3D 场景 ===================== */
 const app = document.getElementById('app');
@@ -396,34 +348,58 @@ function glowTex(inner, mid) {
 const texHot = glowTex('rgba(255,240,210,1)', 'rgba(201,162,75,.5)');
 const texSoft = glowTex('rgba(220,225,235,.9)', 'rgba(120,140,180,.3)');
 
-const TREE_H = 7.0, BASE_R = 3.1;
+let TREE_H = 7.0, BASE_R = 3.1;
 let total = 0;
 
-/* ---------- 1. 树冠粒子：离散 -> 聚合 ---------- */
+/* ---------- 11 套树造型轮廓 ---------- */
+const STYLES = [
+  { h:7.0, baseR:3.1, prof:t => 1-t },
+  { h:7.6, baseR:2.5, prof:t => Math.pow(1-t,1.5) },
+  { h:6.6, baseR:3.3, prof:t => Math.max(0.18, 0.55+0.45*Math.abs(Math.sin(t*Math.PI*2.2))) },
+  { h:7.2, baseR:3.0, prof:t => (1-t)*(0.8+0.25*Math.sin(t*18)) },
+  { h:5.8, baseR:3.0, prof:t => 0.85-0.3*t },
+  { h:6.8, baseR:3.4, prof:t => 0.35+0.65*Math.pow(t,1.6) },
+  { h:8.0, baseR:2.2, prof:t => 0.72*(1-t) },
+  { h:7.0, baseR:3.0, prof:t => 0.9*(1-t)+0.12*Math.sin(t*Math.PI*6) },
+  { h:6.4, baseR:3.6, prof:t => 1-t },
+  { h:6.6, baseR:3.2, prof:t => 0.3+0.7*t },
+  { h:7.0, baseR:3.2, prof:t => Math.max(0.22, 1-t*0.6-0.2*Math.sin(t*Math.PI*3)) }
+];
+let curStyle = 0;
+
+/* ---------- 树冠粒子：离散 -> 聚合 ---------- */
 const TREE_N = 12000;
 const tTarget = new Float32Array(TREE_N * 3);
 const tStart = new Float32Array(TREE_N * 3);
+const tFrom = new Float32Array(TREE_N * 3);   // 造型过渡起点
 const tVel = new Float32Array(TREE_N * 3);
 const tCol = new Float32Array(TREE_N * 3), tSize = new Float32Array(TREE_N), tPhase = new Float32Array(TREE_N);
 function fillTreeColors(th) {
   const fol = th.fol.map(h => new THREE.Color(h));
   const acc = new THREE.Color(th.acc), gold = new THREE.Color(th.gold);
   for (let i = 0; i < TREE_N; i++) {
-    const c = Math.random() < 0.22 ? (Math.random() < 0.6 ? acc : gold)
+    const c = Math.random() < 0.16 ? (Math.random() < 0.6 ? acc : gold)
       : fol[Math.floor(Math.random() * fol.length)];
     tCol[i * 3] = c.r; tCol[i * 3 + 1] = c.g; tCol[i * 3 + 2] = c.b;
   }
 }
+function computeTargets(styleIdx) {
+  const st = STYLES[styleIdx]; TREE_H = st.h; BASE_R = st.baseR;
+  for (let i = 0; i < TREE_N; i++) {
+    const t = Math.pow(Math.random(), 0.72), y = t * st.h;
+    const rMax = st.baseR * st.prof(t);
+    const shell = Math.random() < 0.6 ? rand(0.7, 1) : rand(0.15, 0.7);
+    const r = Math.max(0.05, rMax) * shell, th = Math.random() * Math.PI * 2;
+    tTarget[i * 3] = r * Math.cos(th); tTarget[i * 3 + 1] = y; tTarget[i * 3 + 2] = r * Math.sin(th);
+  }
+}
 for (let i = 0; i < TREE_N; i++) {
-  const t = Math.pow(Math.random(), 0.72), y = t * TREE_H;
-  const rMax = BASE_R * (1 - t), shell = Math.random() < 0.6 ? rand(0.7, 1) : rand(0.15, 0.7);
-  const r = rMax * shell, th = Math.random() * Math.PI * 2;
-  tTarget[i * 3] = r * Math.cos(th); tTarget[i * 3 + 1] = y; tTarget[i * 3 + 2] = r * Math.sin(th);
-  // 满屏四散：视野盒内铺开，开场可见整屏散点
   tStart[i * 3] = rand(-12, 12); tStart[i * 3 + 1] = rand(-4, 10); tStart[i * 3 + 2] = rand(-12, 12);
   tVel[i * 3] = rand(-0.35, 0.35); tVel[i * 3 + 1] = rand(-0.25, 0.25); tVel[i * 3 + 2] = rand(-0.35, 0.35);
   tSize[i] = rand(0.5, 1.1); tPhase[i] = Math.random() * Math.PI * 2;
 }
+computeTargets(0);
+tFrom.set(tStart);
 fillTreeColors(THEMES[0]);
 const treeGeo = new THREE.BufferGeometry();
 treeGeo.setAttribute('position', new THREE.BufferAttribute(tStart.slice(), 3));
@@ -440,7 +416,7 @@ const treeMat = new THREE.ShaderMaterial({
       vec4 mv=modelViewMatrix*vec4(position,1.0);
       gl_PointSize=aSize*uScale/-mv.z*tw; gl_Position=projectionMatrix*mv; }`,
   fragmentShader: `uniform sampler2D uTex; varying vec3 vC; varying float vA;
-    void main(){ vec4 t=texture2D(uTex,gl_PointCoord); gl_FragColor=vec4(vC,t.a*vA*0.5); }`
+    void main(){ vec4 t=texture2D(uTex,gl_PointCoord); gl_FragColor=vec4(vC,t.a*vA*0.36); }`
 });
 scene.add(new THREE.Points(treeGeo, treeMat)); total += TREE_N;
 
@@ -453,9 +429,14 @@ trunk.position.y = 0.6; scene.add(trunk);
 const BALL_N = 360;
 const bPos = new Float32Array(BALL_N * 3), bCol = new Float32Array(BALL_N * 3);
 const ballColors = [0xc9a24b, 0xd83a4a, 0x7a5cff, 0x3fb6a8, 0xd85a8a, 0xd8d3c0];
+function scatterOrnaments() {
+  for (let i = 0; i < BALL_N; i++) {
+    const t = rand(0.12, 0.92), y = t * TREE_H, rMax = BASE_R * STYLES[curStyle].prof(t), r = Math.max(0.1, rMax) * rand(0.82, 1.0), th = Math.random() * Math.PI * 2;
+    bPos[i * 3] = r * Math.cos(th); bPos[i * 3 + 1] = y; bPos[i * 3 + 2] = r * Math.sin(th);
+  }
+}
+scatterOrnaments();
 for (let i = 0; i < BALL_N; i++) {
-  const t = rand(0.12, 0.92), y = t * TREE_H, rMax = BASE_R * (1 - t), r = rMax * rand(0.82, 1.0), th = Math.random() * Math.PI * 2;
-  bPos[i * 3] = r * Math.cos(th); bPos[i * 3 + 1] = y; bPos[i * 3 + 2] = r * Math.sin(th);
   const c = new THREE.Color(ballColors[Math.floor(Math.random() * ballColors.length)]);
   bCol[i * 3] = c.r; bCol[i * 3 + 1] = c.g; bCol[i * 3 + 2] = c.b;
 }
@@ -464,8 +445,7 @@ ballGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
 ballGeo.setAttribute('color', new THREE.BufferAttribute(bCol, 3));
 const ballPts = new THREE.Points(ballGeo, new THREE.PointsMaterial({
   size: 0.26, map: texHot, vertexColors: true, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
-scene.add(ballPts);
-total += BALL_N;
+scene.add(ballPts); total += BALL_N;
 
 /* ---------- 流苏（金/红）---------- */
 const TASS_N = 260, taPos = new Float32Array(TASS_N * 3), taCol = new Float32Array(TASS_N * 3);
@@ -479,37 +459,39 @@ const tassGeo = new THREE.BufferGeometry();
 tassGeo.setAttribute('position', new THREE.BufferAttribute(taPos, 3));
 tassGeo.setAttribute('color', new THREE.BufferAttribute(taCol, 3));
 const tassPts = new THREE.Points(tassGeo, new THREE.PointsMaterial({ size: 0.08, map: texHot, vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
-scene.add(tassPts);
-total += TASS_N;
+scene.add(tassPts); total += TASS_N;
 
-/* ---------- 星芒/彩钻挂饰（Mesh 八面体散布）---------- */
+/* ---------- 星芒/彩钻挂饰 ---------- */
 const starGeo = new THREE.OctahedronGeometry(0.13, 0);
 const ornGroup = new THREE.Group(); scene.add(ornGroup);
-for (let i = 0; i < 40; i++) {
-  const t = rand(0.15, 0.9), y = t * TREE_H, rMax = BASE_R * (1 - t), r = rMax * rand(0.85, 1.0), th = Math.random() * Math.PI * 2;
-  const m = new THREE.Mesh(starGeo, new THREE.MeshBasicMaterial({ color: ballColors[i % ballColors.length], wireframe: true }));
-  m.position.set(r * Math.cos(th), y, r * Math.sin(th));
-  m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
-  ornGroup.add(m);
+function scatterOrns() {
+  ornGroup.clear();
+  for (let i = 0; i < 40; i++) {
+    const t = rand(0.15, 0.9), y = t * TREE_H, rMax = BASE_R * STYLES[curStyle].prof(t), r = Math.max(0.1, rMax) * rand(0.85, 1.0), th = Math.random() * Math.PI * 2;
+    const m = new THREE.Mesh(starGeo, new THREE.MeshBasicMaterial({ color: ballColors[i % ballColors.length], wireframe: true }));
+    m.position.set(r * Math.cos(th), y, r * Math.sin(th));
+    m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+    ornGroup.add(m);
+  }
+  const bellGeo = new THREE.SphereGeometry(0.11, 10, 8);
+  const coneGeo = new THREE.ConeGeometry(0.1, 0.22, 8);
+  for (let i = 0; i < 24; i++) {
+    const t = rand(0.18, 0.88), y = t * TREE_H, rMax = BASE_R * STYLES[curStyle].prof(t), r = Math.max(0.1, rMax) * rand(0.8, 1.0), th = Math.random() * Math.PI * 2;
+    const g = Math.random() < 0.5 ? bellGeo : coneGeo;
+    const col = Math.random() < 0.5 ? 0xc9a24b : 0xd83a4a;
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: col, roughness: 0.4, metalness: 0.5 }));
+    m.position.set(r * Math.cos(th), y, r * Math.sin(th));
+    ornGroup.add(m);
+  }
 }
-/* 铃铛/拐杖/松果：小几何点缀 */
-const bellGeo = new THREE.SphereGeometry(0.11, 10, 8);
-const coneGeo = new THREE.ConeGeometry(0.1, 0.22, 8);
-for (let i = 0; i < 24; i++) {
-  const t = rand(0.18, 0.88), y = t * TREE_H, rMax = BASE_R * (1 - t), r = rMax * rand(0.8, 1.0), th = Math.random() * Math.PI * 2;
-  const g = Math.random() < 0.5 ? bellGeo : coneGeo;
-  const col = Math.random() < 0.5 ? 0xc9a24b : 0xd83a4a;
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: col, roughness: 0.4, metalness: 0.5 }));
-  m.position.set(r * Math.cos(th), y, r * Math.sin(th));
-  ornGroup.add(m);
-}
+scatterOrns();
 
 /* ---------- 3. 魔焰升腾 ---------- */
 const FLAME_N = 1400;
 const fPos = new Float32Array(FLAME_N * 3), fCol = new Float32Array(FLAME_N * 3), fVel = new Float32Array(FLAME_N * 3), fLife = new Float32Array(FLAME_N);
 function resetFlame(i) {
-  const t = rand(0.0, 0.85), y = t * TREE_H, rMax = BASE_R * (1 - t);
-  const r = rMax * rand(0.95, 1.05), th = Math.random() * Math.PI * 2;
+  const t = rand(0.0, 0.85), y = t * TREE_H, rMax = BASE_R * STYLES[curStyle].prof(t);
+  const r = Math.max(0.1, rMax) * rand(0.95, 1.05), th = Math.random() * Math.PI * 2;
   fPos[i * 3] = r * Math.cos(th); fPos[i * 3 + 1] = y; fPos[i * 3 + 2] = r * Math.sin(th);
   fVel[i * 3] = rand(-0.1, 0.1); fVel[i * 3 + 1] = rand(0.6, 1.6); fVel[i * 3 + 2] = rand(-0.1, 0.1);
   const c = new THREE.Color(Math.random() < 0.6 ? CUR.flame : CUR.acc);
@@ -527,8 +509,8 @@ const boltGroup = new THREE.Group(); scene.add(boltGroup);
 function makeBolt() {
   boltGroup.clear();
   const segments = 4 + Math.floor(Math.random() * 4);
-  const t = rand(0.15, 0.8), y0 = t * TREE_H, rMax = BASE_R * (1 - t);
-  const baseR = rMax * 1.05, th0 = Math.random() * Math.PI * 2;
+  const t = rand(0.15, 0.8), y0 = t * TREE_H, rMax = BASE_R * STYLES[curStyle].prof(t);
+  const baseR = Math.max(0.1, rMax) * 1.05, th0 = Math.random() * Math.PI * 2;
   let px = baseR * Math.cos(th0), py = y0, pz = baseR * Math.sin(th0);
   const pts = [new THREE.Vector3(px, py, pz)];
   for (let s = 0; s < segments; s++) { px += rand(-0.3, 0.3); py += rand(-0.25, 0.25); pz += rand(-0.3, 0.3); pts.push(new THREE.Vector3(px, py, pz)); }
@@ -618,7 +600,7 @@ const foilGeo = new THREE.BufferGeometry(); foilGeo.setAttribute('position', new
 const foil = new THREE.Points(foilGeo, new THREE.PointsMaterial({ size: 0.07, map: texHot, color: 0xc9a24b, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
 scene.add(foil); total += FOIL_N;
 
-/* ---------- 9. 礼物盒 ---------- */
+/* ---------- 礼物盒 ---------- */
 const gifts = [];
 function gift(x, z, s, color) {
   const g = new THREE.Group();
@@ -630,7 +612,7 @@ function gift(x, z, s, color) {
 }
 gift(-2.4, -1.2, 0.8, 0x3a2f4d); gift(2.3, -1.4, 0.7, 0x274038); gift(-1.4, 2.2, 0.65, 0x4d3a2a); gift(1.8, 2.0, 0.55, 0x3d2a44);
 
-/* ---------- 背景加厚：地面辉光 / 地面光环 / 远景尘环 / 远山影 ---------- */
+/* ---------- 背景加厚 ---------- */
 const groundGlow = new THREE.Mesh(new THREE.PlaneGeometry(15, 15),
   new THREE.MeshBasicMaterial({ map: texSoft, transparent: true, opacity: 0.13, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xc9a24b }));
 groundGlow.rotation.x = -Math.PI / 2; groundGlow.position.y = 0.02; scene.add(groundGlow);
@@ -660,6 +642,84 @@ const mountainMat = new THREE.MeshBasicMaterial({ color: 0x0a0d12, transparent: 
   const m = new THREE.Mesh(new THREE.ConeGeometry(h * 0.9, h, 4), mountainMat);
   m.position.set(x, h/2 - 0.3, z); m.rotation.y = Math.random(); scene.add(m);
 });
+
+/* ===================== 十二生肖粒子萌宠 ===================== */
+const PETS = [
+  { name:"鼠", body:0x9a8f8a, belly:0xe8e0d8, ear:"flat", tail:"thin",  snout:"round" },
+  { name:"牛", body:0xb58a5a, belly:0xe8d8c0, ear:"horn", tail:"thin",  snout:"wide" },
+  { name:"虎", body:0xe8a03a, belly:0xf8e8c8, ear:"round", tail:"long",  snout:"round" },
+  { name:"兔", body:0xf2ece4, belly:0xffffff, ear:"long", tail:"bush",  snout:"round" },
+  { name:"龙", body:0x6ab8a8, belly:0xd8f0ea, ear:"horn", tail:"long",  snout:"horn" },
+  { name:"蛇", body:0x7aa85a, belly:0xd8e8c8, ear:"none", tail:"none",   snout:"none" },
+  { name:"马", body:0xa8764a, belly:0xe8d8c0, ear:"round", tail:"long",  snout:"long" },
+  { name:"羊", body:0xe8e0d0, belly:0xffffff, ear:"horn", tail:"bush",  snout:"round" },
+  { name:"猴", body:0xb07a4a, belly:0xe8d0b8, ear:"round", tail:"long",  snout:"round" },
+  { name:"鸡", body:0xc9c0b0, belly:0xf0ece0, ear:"none", tail:"feather",snout:"beak" },
+  { name:"狗", body:0xc9a87a, belly:0xf0e0c8, ear:"round", tail:"thin",  snout:"wide" },
+  { name:"猪", body:0xe8a8b0, belly:0xf8d8dc, ear:"flat", tail:"thin",   snout:"pig" }
+];
+const petGroup = new THREE.Group();
+petGroup.position.set(4.9, 0.55, 1.4);
+scene.add(petGroup);
+const petFadeList = [];
+
+function ellipsoid(arrPos, arrCol, cx, cy, cz, rx, ry, rz, colHex, n) {
+  const c = new THREE.Color(colHex);
+  for (let k = 0; k < n; k++) {
+    const d = new THREE.Vector3().randomDirection();
+    const rr = Math.cbrt(Math.random());
+    arrPos.push(cx + d.x * rx * rr, cy + d.y * ry * rr, cz + d.z * rz * rr);
+    arrCol.push(c.r, c.g, c.b);
+  }
+}
+function buildPet(zi) {
+  const p = PETS[zi], pos = [], col = [];
+  // 大头团子：小身体 + 大脑袋 + 肚皮
+  ellipsoid(pos, col, 0, 0.42, 0, 0.34, 0.34, 0.28, p.body, 520);
+  ellipsoid(pos, col, 0, 1.0, 0.06, 0.4, 0.38, 0.36, p.body, 760);
+  ellipsoid(pos, col, 0, 0.42, 0.2, 0.22, 0.24, 0.14, p.belly, 300);
+  // 四脚
+  [[-0.2,0.12,0.16],[0.2,0.12,0.16],[-0.2,0.12,-0.16],[0.2,0.12,-0.16]].forEach(pt =>
+    ellipsoid(pos, col, pt[0],pt[1],pt[2], 0.13,0.12,0.13, p.body, 44));
+  // 耳朵（放大放头顶两侧）
+  if (p.ear === "round") { ellipsoid(pos,col,-0.27,1.38,0,0.17,0.19,0.14,p.body,90); ellipsoid(pos,col,0.27,1.38,0,0.17,0.19,0.14,p.body,90); }
+  else if (p.ear === "long") { ellipsoid(pos,col,-0.15,1.58,0,0.1,0.32,0.09,p.body,95); ellipsoid(pos,col,0.15,1.58,0,0.1,0.32,0.09,p.body,95); }
+  else if (p.ear === "flat") { ellipsoid(pos,col,-0.31,1.24,0,0.21,0.12,0.14,p.body,80); ellipsoid(pos,col,0.31,1.24,0,0.21,0.12,0.14,p.body,80); }
+  else if (p.ear === "horn") { ellipsoid(pos,col,-0.23,1.4,0,0.08,0.22,0.08,0xe8d8a8,75); ellipsoid(pos,col,0.23,1.4,0,0.08,0.22,0.08,0xe8d8a8,75); }
+  // 尾巴
+  if (p.tail === "thin") { ellipsoid(pos,col,0,0.45,-0.4,0.06,0.3,0.06,p.body,55); }
+  else if (p.tail === "long") { ellipsoid(pos,col,0,0.72,-0.42,0.06,0.44,0.06,p.body,65); }
+  else if (p.tail === "bush") { ellipsoid(pos,col,0,0.4,-0.38,0.18,0.18,0.18,p.belly,70); }
+  else if (p.tail === "feather") { ellipsoid(pos,col,0,0.82,-0.4,0.11,0.36,0.11,p.body,80); }
+  // 口鼻
+  if (p.snout === "round") { ellipsoid(pos,col,0,0.94,0.34,0.15,0.12,0.13,p.belly,55); }
+  else if (p.snout === "wide") { ellipsoid(pos,col,0,0.92,0.34,0.22,0.13,0.14,p.belly,60); }
+  else if (p.snout === "long") { ellipsoid(pos,col,0,0.92,0.36,0.12,0.17,0.2,p.belly,60); }
+  else if (p.snout === "pig") { ellipsoid(pos,col,0,0.95,0.34,0.16,0.11,0.13,0xd88a92,60); }
+  else if (p.snout === "beak") { ellipsoid(pos,col,0,0.98,0.38,0.1,0.08,0.16,0xe8b85a,50); }
+  // 大眼睛（黑，醒目）
+  ellipsoid(pos,col,-0.15,1.06,0.33,0.075,0.085,0.05,0x14100c,46);
+  ellipsoid(pos,col,0.15,1.06,0.33,0.075,0.085,0.05,0x14100c,46);
+  // 眼睛高光
+  ellipsoid(pos,col,-0.13,1.09,0.37,0.025,0.025,0.02,0xffffff,12);
+  ellipsoid(pos,col,0.17,1.09,0.37,0.025,0.025,0.02,0xffffff,12);
+  if (p.snout === "beak") { ellipsoid(pos,col,0,1.44,0,0.13,0.08,0.11,0xd83a4a,45); }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(col), 3));
+  const mat = new THREE.PointsMaterial({ size: 0.15, map: texHot, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.NormalBlending });
+  const pts = new THREE.Points(geo, mat);
+  pts.scale.setScalar(1.25);
+  petGroup.add(pts);
+  return pts;
+}
+let petPts = null;
+function switchPet(zi) {
+  if (petPts) { petFadeList.push({ pts: petPts, op: 1 }); petGroup.remove(petPts); }
+  petPts = buildPet(zi);
+  document.getElementById('petTag').textContent = `🐾 萌宠 · ${PETS[zi].name}`;
+}
 
 /* ---------- 主题联动：颜色绑定与平滑过渡 ---------- */
 const themeBind = [];
@@ -697,6 +757,21 @@ bindColor(gRing1.material.color, t => t.r1);
 bindColor(gRing2.material.color, t => t.r2);
 recolorOrnaments();
 
+/* ---------- 造型重建：粒子过渡到新轮廓 ---------- */
+function rebuildStyle(styleIdx) {
+  curStyle = styleIdx;
+  const pos = treeGeo.attributes.position.array;
+  tFrom.set(pos);
+  computeTargets(styleIdx);
+  scatterOrnaments(); scatterOrns();
+  ballGeo.attributes.position.needsUpdate = true;
+  // 火焰/挂饰位置按新轮廓重散
+  for (let i = 0; i < FLAME_N; i++) resetFlame(i);
+  flameGeo.attributes.position.needsUpdate = true;
+  star.position.y = TREE_H + 0.4;
+  morphT = 0;   // 重新触发一次造型过渡
+}
+
 /* ---------- 随聚合淡入的元素清单 ---------- */
 const faders = [
   { obj: ballPts, base: 0.7 }, { obj: tassPts, base: 0.6 }, { obj: flame, base: 0.55 },
@@ -713,11 +788,18 @@ function applyFade(fade) {
   });
 }
 
+/* ---------- 分组联动：主题色 + 树造型 + 萌宠 ---------- */
+function applyGroup(idx) {
+  applyTheme(idx);
+  rebuildStyle(idx % STYLES.length);
+  switchPet(idx % PETS.length);
+}
+
 document.getElementById('cnt').textContent = total.toLocaleString();
 
-/* ---------- 聚合：满屏飘散 → 悬停 → 聚拢成型 ---------- */
-const PRE_DUR = 1.8, MORPH_DUR = 6.0;
-let stageT = 0;
+/* ---------- 聚合：满屏飘散 -> 聚拢 -> 造型过渡 ---------- */
+const PRE_DUR = 1.8, MORPH_DUR = 6.0, STYLE_DUR = 2.6;
+let stageT = 0, morphT = 0;
 let targetRot = 0, rotY = 0, dist = 17, targetDist = 17, rotX = 0.12;
 let drag = false, px = 0, py = 0;
 addEventListener('pointerdown', e => { drag = true; px = e.clientX; py = e.clientY; });
@@ -737,28 +819,34 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
 
   stageT += dt;
+  morphT += dt;
   const mt = Math.max(0, Math.min(1, (stageT - PRE_DUR) / MORPH_DUR));
   const ease = 1 - Math.pow(1 - mt, 3);
+  const se = 1 - Math.pow(1 - Math.min(1, morphT / STYLE_DUR), 3);  // 造型过渡缓动
   const fade = Math.max(0, Math.min(1, (ease - 0.12) / 0.45));
   applyFade(fade);
 
   const pos = treeGeo.attributes.position.array;
   for (let i = 0; i < TREE_N; i++) {
     const ph = tPhase[i];
-    // 飘散漂移位：满屏缓慢漂浮 + 正弦扰动
     const dx = tStart[i * 3] + tVel[i * 3] * stageT + 0.3 * Math.sin(t * 0.8 + ph);
     const dy = tStart[i * 3 + 1] + tVel[i * 3 + 1] * stageT + 0.3 * Math.cos(t * 0.7 + ph);
     const dz = tStart[i * 3 + 2] + tVel[i * 3 + 2] * stageT + 0.3 * Math.sin(t * 0.9 + ph);
+    let gx, gy, gz;
     if (mt < 1) {
-      pos[i * 3]     = dx + (tTarget[i * 3]     - dx) * ease;
-      pos[i * 3 + 1] = dy + (tTarget[i * 3 + 1] - dy) * ease;
-      pos[i * 3 + 2] = dz + (tTarget[i * 3 + 2] - dz) * ease;
+      gx = dx + (tTarget[i * 3] - dx) * ease;
+      gy = dy + (tTarget[i * 3 + 1] - dy) * ease;
+      gz = dz + (tTarget[i * 3 + 2] - dz) * ease;
     } else {
-      // 成型后轻微呼吸浮动
-      pos[i * 3]     = tTarget[i * 3]     + 0.05 * Math.sin(t * 1.2 + ph);
-      pos[i * 3 + 1] = tTarget[i * 3 + 1] + 0.05 * Math.sin(t * 1.1 + ph);
-      pos[i * 3 + 2] = tTarget[i * 3 + 2] + 0.05 * Math.cos(t * 1.2 + ph);
+      // 成型后：在造型过渡起点与目标间缓动，叠加呼吸
+      const fx = tFrom[i * 3] + (tTarget[i * 3] - tFrom[i * 3]) * se;
+      const fy = tFrom[i * 3 + 1] + (tTarget[i * 3 + 1] - tFrom[i * 3 + 1]) * se;
+      const fz = tFrom[i * 3 + 2] + (tTarget[i * 3 + 2] - tFrom[i * 3 + 2]) * se;
+      gx = fx + 0.05 * Math.sin(t * 1.2 + ph);
+      gy = fy + 0.05 * Math.sin(t * 1.1 + ph);
+      gz = fz + 0.05 * Math.cos(t * 1.2 + ph);
     }
+    pos[i * 3] = gx; pos[i * 3 + 1] = gy; pos[i * 3 + 2] = gz;
   }
   treeGeo.attributes.position.needsUpdate = true;
   treeMat.uniforms.uTime.value = t;
@@ -796,19 +884,33 @@ function animate() {
 
   starCore.rotation.y += dt * 1.2; star.scale.setScalar(1 + Math.sin(t * 2) * 0.08);
 
+  // 萌宠浮动 + 新旧淡入淡出
+  petGroup.position.y = 0.1 + Math.sin(t * 1.4) * 0.08;
+  petGroup.rotation.y = Math.sin(t * 0.6) * 0.15;
+  if (petPts) petPts.material.opacity = Math.min(0.9, petPts.material.opacity + dt * 1.2);
+  for (let k = petFadeList.length - 1; k >= 0; k--) {
+    const f = petFadeList[k]; f.op -= dt * 1.5; f.pts.material.opacity = Math.max(0, f.op) * 0.9;
+    if (f.op <= 0) { petGroup.remove(f.pts); petFadeList.splice(k, 1); }
+  }
+
   themeBind.forEach(b => b.color.lerp(b.target, 0.05));
   bgDust.rotation.y += dt * 0.012;
   document.getElementById('blessing').classList.toggle('show', mt >= 1);
 
   if (autoRotate) targetRot += dt * 0.18;
   rotY += (targetRot - rotY) * 0.08; dist += (targetDist - dist) * 0.08;
-  const baseDist = 22 - 5 * ease;             // 开场拉远，聚合时推近
+  const baseDist = 22 - 5 * ease;
   const camDist = baseDist + (dist - 17);
   camera.position.x = Math.sin(rotY) * camDist; camera.position.z = Math.cos(rotY) * camDist;
   camera.position.y = 5.2 + rotX * 6; camera.lookAt(0, 3.2, 0);
 
   renderer.render(scene, camera);
 }
+
+/* ---------- 初始化：加载即全自动 ---------- */
+applyGroup(0);
+renderTabs(); showBig();
+startAuto();
 animate();
 
 addEventListener('resize', () => {
