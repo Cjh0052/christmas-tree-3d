@@ -10,6 +10,7 @@ hosts-write.log
 resolv.mjs
 _check.js
 *.bak.html
+clean_log.txt
 
 # 系统
 Thumbs.db

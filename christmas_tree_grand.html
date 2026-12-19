@@ -316,7 +316,7 @@ const camera = new THREE.PerspectiveCamera(55, app.clientWidth / app.clientHeigh
 camera.position.set(0, 5.2, 17);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(app.clientWidth, app.clientHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 app.appendChild(renderer.domElement);
 window.__scene = scene; window.__renderer = renderer;
 
@@ -554,7 +554,7 @@ function scatterOrns() {
 scatterOrns();
 
 /* ---------- 3. 魔焰升腾 ---------- */
-const FLAME_N = 1400;
+const FLAME_N = 900;
 const fPos = new Float32Array(FLAME_N * 3), fCol = new Float32Array(FLAME_N * 3), fVel = new Float32Array(FLAME_N * 3), fLife = new Float32Array(FLAME_N);
 function resetFlame(i) {
   const t = rand(0.0, 0.85), y = t * TREE_H, rMax = BASE_R * STYLES[curStyle].prof(t);
@@ -644,7 +644,7 @@ star.add(rayPts);
 star.position.y = TREE_H + 0.4; scene.add(star); total += RAY_N;
 
 /* ---------- 8. 幽尘 + 落雪 + 星尘穹顶 ---------- */
-const DUST_N = 1200, dPos = new Float32Array(DUST_N * 3), dCol = new Float32Array(DUST_N * 3);
+const DUST_N = 700, dPos = new Float32Array(DUST_N * 3), dCol = new Float32Array(DUST_N * 3);
 for (let i = 0; i < DUST_N; i++) { const r = rand(4.5, 9), th = Math.random() * Math.PI * 2;
   dPos[i * 3] = r * Math.cos(th); dPos[i * 3 + 1] = rand(0, TREE_H + 2); dPos[i * 3 + 2] = r * Math.sin(th);
   const c = new THREE.Color(PALETTE[Math.floor(Math.random() * PALETTE.length)]);
@@ -655,14 +655,14 @@ dustGeo.setAttribute('color', new THREE.BufferAttribute(dCol, 3));
 const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: 0.08, map: texSoft, vertexColors: true, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending }));
 scene.add(dust); total += DUST_N;
 
-const SKY_N = 1400, kPos = new Float32Array(SKY_N * 3);
+const SKY_N = 900, kPos = new Float32Array(SKY_N * 3);
 for (let i = 0; i < SKY_N; i++) { const r = rand(10, 18), th = Math.random() * Math.PI * 2, ph = Math.acos(rand(-0.2, 1));
   kPos[i * 3] = r * Math.sin(ph) * Math.cos(th); kPos[i * 3 + 1] = r * Math.cos(ph) * 0.7; kPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th); }
 const skyGeo = new THREE.BufferGeometry(); skyGeo.setAttribute('position', new THREE.BufferAttribute(kPos, 3));
 const sky = new THREE.Points(skyGeo, new THREE.PointsMaterial({ size: 0.09, map: texSoft, color: 0xe8e4f0, transparent: true, opacity: 0.65, depthWrite: false }));
 scene.add(sky); total += SKY_N;
 
-const SNOW_N = 1500, sPos = new Float32Array(SNOW_N * 3), sSpeed = new Float32Array(SNOW_N), sDrift = new Float32Array(SNOW_N);
+const SNOW_N = 900, sPos = new Float32Array(SNOW_N * 3), sSpeed = new Float32Array(SNOW_N), sDrift = new Float32Array(SNOW_N);
 for (let i = 0; i < SNOW_N; i++) { sPos[i * 3] = rand(-11, 11); sPos[i * 3 + 1] = rand(0, 10); sPos[i * 3 + 2] = rand(-11, 11);
   sSpeed[i] = rand(0.3, 0.9); sDrift[i] = rand(0, Math.PI * 2); }
 const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
@@ -670,7 +670,7 @@ const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ size: 0.11, ma
 scene.add(snow); total += SNOW_N;
 
 /* ---------- 金箔纸屑 ---------- */
-const FOIL_N = 300, foPos = new Float32Array(FOIL_N * 3), foSpeed = new Float32Array(FOIL_N), foSpin = new Float32Array(FOIL_N);
+const FOIL_N = 200, foPos = new Float32Array(FOIL_N * 3), foSpeed = new Float32Array(FOIL_N), foSpin = new Float32Array(FOIL_N);
 for (let i = 0; i < FOIL_N; i++) { foPos[i * 3] = rand(-6, 6); foPos[i * 3 + 1] = rand(0, 9); foPos[i * 3 + 2] = rand(-6, 6);
   foSpeed[i] = rand(0.2, 0.6); foSpin[i] = rand(0, Math.PI * 2); }
 const foilGeo = new THREE.BufferGeometry(); foilGeo.setAttribute('position', new THREE.BufferAttribute(foPos, 3));
@@ -678,7 +678,7 @@ const foil = new THREE.Points(foilGeo, new THREE.PointsMaterial({ size: 0.07, ma
 scene.add(foil); total += FOIL_N;
 
 /* ---------- 樱花雨 ---------- */
-const PETAL_N = 650, pPos = new Float32Array(PETAL_N * 3), pCol = new Float32Array(PETAL_N * 3);
+const PETAL_N = 400, pPos = new Float32Array(PETAL_N * 3), pCol = new Float32Array(PETAL_N * 3);
 const pSpeed = new Float32Array(PETAL_N), pDrift = new Float32Array(PETAL_N), pPhase = new Float32Array(PETAL_N);
 const petalPal = [0xffb8d0, 0xffd8e8, 0xfff0f2, 0xff8ab0, 0xf0a8c8];
 for (let i = 0; i < PETAL_N; i++) {
@@ -694,7 +694,7 @@ const petals = new THREE.Points(petalGeo, new THREE.PointsMaterial({ size: 0.15,
 scene.add(petals); total += PETAL_N;
 
 /* ---------- 银河光带 ---------- */
-const GAL_N = 1200, gPos = new Float32Array(GAL_N * 3), gCol = new Float32Array(GAL_N * 3);
+const GAL_N = 700, gPos = new Float32Array(GAL_N * 3), gCol = new Float32Array(GAL_N * 3);
 const galPal = [0x7a8cff, 0x9a7bff, 0xd89adf, 0x6fc4e8, 0xffb8d0];
 for (let i = 0; i < GAL_N; i++) {
   const arm = i % 2, ang = (i / GAL_N) * Math.PI * 4 + arm * Math.PI;
@@ -761,33 +761,58 @@ floatStar(-5.0, 3.0, 1.6, 0.12, 0xd9b86a); floatStar(5.0, 2.6, 1.6, 0.12, 0xd9b8
 
 /* ---------- 护法上空：飞舞蝴蝶 + 萤火虫 + 上空彩屑 ---------- */
 const critters = new THREE.Group(); scene.add(critters);
-const butterflies = [], fireflies = [];
-const wingGeo = new THREE.PlaneGeometry(0.42, 0.3);
-const bodyGeo = new THREE.CylinderGeometry(0.024, 0.02, 0.26, 6);
+const butterflies = [], fireflies = [], highBits = [];
+const foreGeo = new THREE.PlaneGeometry(0.3, 0.22);
+const hindGeo = new THREE.PlaneGeometry(0.18, 0.14);
+const bodyGeo = new THREE.CylinderGeometry(0.02, 0.016, 0.24, 6);
+const headGeo = new THREE.SphereGeometry(0.032, 8, 6);
+const antGeo = new THREE.CylinderGeometry(0.004, 0.003, 0.11, 4);
 const bfColors = [0xe8c878, 0xb79af0, 0xf09ac4, 0x8ad8c8, 0xf0a96a];
 function makeButterfly(side, color) {
   const g = new THREE.Group();
-  const matL = new THREE.MeshBasicMaterial({ color, transparent: true, side: THREE.DoubleSide, opacity: 0.95, blending: THREE.NormalBlending, depthWrite: false });
-  const matR = matL.clone();
-  const wingL = new THREE.Mesh(wingGeo, matL); wingL.position.x = 0.17; wingL.rotation.z = 0.25;
-  const wingR = new THREE.Mesh(wingGeo, matR); wingR.position.x = -0.17; wingR.rotation.z = -0.25;
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, side: THREE.DoubleSide, opacity: 0.95, depthWrite: false });
+  // 前翅（大）+ 后翅（小），左右各一对
+  const fL = new THREE.Mesh(foreGeo, mat); fL.position.set(0.13, 0.05, 0); fL.rotation.z = 0.3;
+  const fR = new THREE.Mesh(foreGeo, mat); fR.position.set(-0.13, 0.05, 0); fR.rotation.z = -0.3;
+  const hL = new THREE.Mesh(hindGeo, mat); hL.position.set(0.09, -0.05, 0); hL.rotation.z = -0.15;
+  const hR = new THREE.Mesh(hindGeo, mat); hR.position.set(-0.09, -0.05, 0); hR.rotation.z = 0.15;
   const body = new THREE.Mesh(bodyGeo, new THREE.MeshBasicMaterial({ color: 0x2a2118 }));
-  g.add(wingL, wingR, body);
+  const head = new THREE.Mesh(headGeo, new THREE.MeshBasicMaterial({ color: 0x2a2118 }));
+  head.position.y = 0.14;
+  const antL = new THREE.Mesh(antGeo, new THREE.MeshBasicMaterial({ color: 0x2a2118 }));
+  antL.position.set(0.025, 0.22, 0); antL.rotation.z = 0.35;
+  const antR = new THREE.Mesh(antGeo, new THREE.MeshBasicMaterial({ color: 0x2a2118 }));
+  antR.position.set(-0.025, 0.22, 0); antR.rotation.z = -0.35;
+  g.add(fL, fR, hL, hR, body, head, antL, antR);
   critters.add(g);
-  butterflies.push({ g, wingL, wingR, side, baseY: rand(2.35, 3.3), orbitR: rand(0.35, 0.7),
-    phase: rand(0, Math.PI * 2), speed: rand(0.5, 1.0), yAmp: rand(0.18, 0.38), size: rand(1.2, 1.8) });
+  // 锚点外移抬高，轨道向外/前后盘旋，不压到动物身上
+  butterflies.push({ g, wings: [fL, fR, hL, hR], side, baseY: rand(2.9, 3.9), orbitR: rand(0.3, 0.55),
+    phase: rand(0, Math.PI * 2), speed: rand(0.5, 1.0), yAmp: rand(0.18, 0.36), size: rand(1.0, 1.5) });
 }
 function makeFirefly(side, color) {
   const m = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6),
     new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
   critters.add(m);
-  fireflies.push({ m, side, baseY: rand(1.9, 3.2), orbitR: rand(0.4, 0.8), phase: rand(0, Math.PI * 2),
+  fireflies.push({ m, side, baseY: rand(2.3, 3.6), orbitR: rand(0.4, 0.75), phase: rand(0, Math.PI * 2),
     speed: rand(0.3, 0.7), baseOp: rand(0.6, 1.0) });
 }
 for (let s = 0; s < 2; s++) { const side = s === 0 ? -1 : 1;
-  for (let i = 0; i < 6; i++) makeButterfly(side, bfColors[(i + s) % bfColors.length]);
-  for (let i = 0; i < 6; i++) makeFirefly(side, bfColors[(i + s + 2) % bfColors.length]);
+  for (let i = 0; i < 5; i++) makeButterfly(side, bfColors[(i + s) % bfColors.length]);
+  for (let i = 0; i < 5; i++) makeFirefly(side, bfColors[(i + s + 2) % bfColors.length]);
 }
+// 左右高空补位：固定位置的蝴蝶 / 光球 / 小星，填住护法上方高空空洞
+function highBit(x, y, z, kind, color) {
+  let o;
+  if (kind === 'orb') { o = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })); }
+  else { o = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.6, transparent: true, emissive: color, emissiveIntensity: 0.35 })); }
+  o.position.set(x, y, z); critters.add(o);
+  highBits.push({ o, baseY: y, phase: rand(0, Math.PI * 2), kind });
+}
+highBit(4.9, 4.4, -1.6, 'orb', 0xb79af0); highBit(-4.9, 4.4, -1.6, 'orb', 0xe8c878);
+highBit(5.3, 3.5, 0.8, 'star', 0xd9b86a); highBit(-5.3, 3.5, 0.8, 'star', 0x8ad8c8);
+highBit(4.4, 3.9, 1.4, 'star', 0xf09ac4); highBit(-4.4, 3.9, 1.4, 'star', 0xb79af0);
 // 护法上空缓慢飘落的彩色光屑（独立小簇，两侧上空循环）
 const CONF_N = 120, confPos = new Float32Array(CONF_N * 3), confCol = new Float32Array(CONF_N * 3);
 const confSide = new Float32Array(CONF_N), confFall = new Float32Array(CONF_N), confDrift = new Float32Array(CONF_N);
@@ -822,7 +847,7 @@ function groundRing(radius, color) {
 const gRing1 = groundRing(3.6, 0xc9a24b);
 const gRing2 = groundRing(5.2, 0x7a5cff);
 
-const BG_DUST_N = 1600, bgPos = new Float32Array(BG_DUST_N * 3), bgCol = new Float32Array(BG_DUST_N * 3);
+const BG_DUST_N = 900, bgPos = new Float32Array(BG_DUST_N * 3), bgCol = new Float32Array(BG_DUST_N * 3);
 for (let i = 0; i < BG_DUST_N; i++) { const r = rand(6, 15), th = Math.random()*Math.PI*2, ph = Math.acos(rand(-0.3, 1));
   bgPos[i*3]=r*Math.sin(ph)*Math.cos(th); bgPos[i*3+1]=Math.abs(r*Math.cos(ph))*0.8; bgPos[i*3+2]=r*Math.sin(ph)*Math.sin(th);
   bgCol[i*3]=0.8; bgCol[i*3+1]=0.8; bgCol[i*3+2]=0.8; }
@@ -1202,22 +1227,27 @@ function animate() {
     if (f.op <= 0) { petGroup.remove(f.pts); petFadeList.splice(k, 1); }
   }
 
-  // 护法上空：蝴蝶盘旋扇翼、萤火虫游走闪烁、彩屑飘落循环（跟随相机右向量）
+  // 护法上空：蝴蝶外移盘旋扇翼、萤火虫游走闪烁、高空装饰缓浮（跟随相机右向量）
   butterflies.forEach(bf => {
     const a = t * bf.speed + bf.phase;
-    const ox = Math.cos(a) * bf.orbitR, oz = Math.sin(a * 0.8) * 0.35;
+    const ox = bf.side * Math.abs(Math.cos(a)) * bf.orbitR, oz = Math.sin(a * 0.8) * 0.4;
     const oy = bf.baseY + Math.sin(t * 1.2 + bf.phase) * bf.yAmp;
-    bf.g.position.set(_rt.x * bf.side * 3.9 + ox, oy, _rt.z * bf.side * 3.9 + oz + 0.3);
+    bf.g.position.set(_rt.x * bf.side * 4.7 + ox, oy, _rt.z * bf.side * 4.7 + oz + 0.3);
     bf.g.rotation.y = facing; bf.g.scale.setScalar(bf.size);
-    const flap = Math.sin(t * 10 + bf.phase) * 0.75;
-    bf.wingL.rotation.y = flap; bf.wingR.rotation.y = -flap;
+    const flap = Math.sin(t * 10 + bf.phase) * 0.7;
+    bf.wings[0].rotation.y = flap; bf.wings[1].rotation.y = -flap;
+    bf.wings[2].rotation.y = flap * 0.6; bf.wings[3].rotation.y = -flap * 0.6;
   });
   fireflies.forEach(ff => {
     const a = t * ff.speed + ff.phase;
-    const ox = Math.cos(a) * ff.orbitR, oz = Math.sin(a * 1.1) * 0.4;
-    ff.m.position.set(_rt.x * ff.side * 3.9 + ox, ff.baseY + Math.sin(t * 1.5 + ff.phase) * 0.25,
-      _rt.z * ff.side * 3.9 + oz + 0.3);
+    const ox = ff.side * Math.abs(Math.cos(a)) * ff.orbitR, oz = Math.sin(a * 1.1) * 0.4;
+    ff.m.position.set(_rt.x * ff.side * 4.7 + ox, ff.baseY + Math.sin(t * 1.5 + ff.phase) * 0.25,
+      _rt.z * ff.side * 4.7 + oz + 0.3);
     ff.m.material.opacity = ff.baseOp * (0.45 + 0.55 * Math.sin(t * 3 + ff.phase));
+  });
+  highBits.forEach(hb => {
+    hb.o.position.y = hb.baseY + Math.sin(t * 0.9 + hb.phase) * 0.2;
+    if (hb.kind === 'star') hb.o.rotation.y += dt * 0.5;
   });
   const cp = confGeo.attributes.position.array;
   for (let i = 0; i < CONF_N; i++) {
